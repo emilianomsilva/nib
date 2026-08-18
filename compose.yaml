@@ -1,0 +1,80 @@
+name: toth
+
+services:
+  etl:
+    build:
+      context: .
+      dockerfile: Containerfile.etl
+    environment:
+      - TOTH_ETL_BIND=0.0.0.0:50051
+      - TOTH_ETL_ALLOW_REMOTE_BIND=true
+      - TOTH_ETL_ALLOW_REMOTE_PATH_ACCESS=true
+      - TOTH_ETL_MAX_CONCURRENT=${TOTH_ETL_MAX_CONCURRENT:-1}
+    volumes:
+      - toth-data:/data:ro
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 50051 || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 2s
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: Containerfile.api
+    expose:
+      - "8095"
+    environment:
+      - TOTH_DATA_DIR=/data
+      - TOTH_HTTP_HOST=0.0.0.0
+      - TOTH_HTTP_PORT=8095
+      - TOTH_ETL_ADDR=http://etl:50051
+      - TOTH_LOG_FORMAT=json
+      - TOTH_MAX_REQUEST_BYTES=${TOTH_MAX_REQUEST_BYTES:-268435456}
+    volumes:
+      - toth-data:/data
+    networks:
+      - backend
+    depends_on:
+      etl:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:8095/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 3s
+    restart: unless-stopped
+
+  ui:
+    build:
+      context: .
+      dockerfile: Containerfile.ui
+    ports:
+      - "127.0.0.1:${TOTH_UI_PORT:-8080}:8080"
+    environment:
+      - TOTH_MAX_REQUEST_BYTES=${TOTH_MAX_REQUEST_BYTES:-268435456}
+    networks:
+      - backend
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:8080/ || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 2s
+    restart: unless-stopped
+
+volumes:
+  toth-data:
+    driver: local
+
+networks:
+  backend:
+    driver: bridge

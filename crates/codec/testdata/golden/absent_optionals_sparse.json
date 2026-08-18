@@ -1,0 +1,69 @@
+{
+  "name": "absent_optionals_sparse",
+  "metadata": {
+    "schema_version": 1,
+    "title": "Sparse Minimal Document",
+    "authors": [
+      "Single Author"
+    ],
+    "journal": null,
+    "year": null,
+    "doi": null,
+    "abstract_text": null,
+    "topics": [],
+    "oa_pdf_url": null,
+    "source_type": "other",
+    "is_retracted": null,
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "publisher": null,
+    "issn": null,
+    "isbn": null,
+    "url": null,
+    "editors": [],
+    "cited_by_count": null,
+    "language": null,
+    "date": null,
+    "pmid": null,
+    "pmcid": null,
+    "arxiv_id": null,
+    "conference_name": null,
+    "series": null,
+    "place": null,
+    "journal_abbreviation": null,
+    "number_of_pages": null,
+    "short_title": null,
+    "rights": null,
+    "container_title": null,
+    "book_title": null,
+    "edition": null,
+    "chapter_number": null,
+    "institution": null,
+    "report_number": null,
+    "conference_date": null,
+    "site_title": null,
+    "access_date": null,
+    "creators": [],
+    "identifiers": [],
+    "provenance": {},
+    "type_specific": {}
+  },
+  "cite_key": null,
+  "expected_bibtex": "@misc{Authornd,\n  title = {Sparse Minimal Document},\n  author = {Single Author},\n}",
+  "expected_ris": "TY  - GEN\nAU  - Single Author\nTI  - Sparse Minimal Document\nER  - \n",
+  "expected_csl_json": {
+    "author": [
+      {
+        "family": "Author",
+        "given": "Single"
+      }
+    ],
+    "id": "Authornd-SparseMinimalDocument",
+    "title": "Sparse Minimal Document",
+    "type": "article"
+  },
+  "expected_apa": "Author, S. (n.d.). Sparse Minimal Document.",
+  "expected_mla": "Author, Single. \"Sparse Minimal Document.\"",
+  "expected_chicago": "Author, Single. \"Sparse Minimal Document.\"."
+}

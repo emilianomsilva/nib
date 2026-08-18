@@ -1,0 +1,32 @@
+{
+  "id": "20-app-boundary",
+  "phase": 7,
+  "title": "Move backend domain operations behind the application service",
+  "description": "Add typed application operations for import, export, citation, enrichment, and the complete ingest workflow. HTTP, MCP, and CLI adapters must translate requests and responses only; they must not call storage SQL, ETL, provider clients, or export/domain merge logic directly. Preserve all existing route paths, MCP tool names, and CLI commands. Use interfaces that permit deterministic fakes in application tests.",
+  "dependencies": ["05-go-app-pipeline", "07-go-export", "08-go-http-api", "09-go-mcp", "10-go-cli"],
+  "domain": "application",
+  "subagent": "codex",
+  "docs": [".agents/manifest.md", "internal/app/service.go", "internal/httpapi/router.go", "internal/mcp/tools.go", "cmd/toth/commands.go"],
+  "contracts": ["HTTP route paths", "MCP tool names", "CLI command names", "application service interfaces"],
+  "output_packages": ["internal/app", "internal/httpapi", "internal/mcp", "cmd/toth"],
+  "output_files": ["internal/app/service.go", "internal/app/operations.go", "internal/httpapi/router.go", "internal/mcp/tools.go", "cmd/toth/commands.go"],
+  "acceptance_criteria": [
+    "Application request/result types exist for import, export, citation, enrichment, and ingest.",
+    "Adapters contain no direct SQL, provider, ETL, or domain export/merge calls.",
+    "Existing HTTP paths, MCP tool names, and CLI commands remain compatible.",
+    "Application tests use fakes to cover success, validation, and failure mapping.",
+    "No operation silently ignores a persistence or provider error."
+  ],
+  "status": "done",
+  "completed_at": "2026-08-08T00:00:00Z",
+  "attempts": 1,
+  "review_notes": [
+    "Typed app operations added: ImportItems, ExportItems, CiteItem, EnrichItem, EnrichMetadata in internal/app/operations.go; Service interface extended additively.",
+    "Adapters (httpapi, mcp, cmd/toth) now translate only for export/cite/enrich dispatch; direct export/schema codec usage was removed from those workflows.",
+    "HTTP /export, /cite, /import routes, MCP tool names, and CLI commands unchanged; csl-json alias preserved in ExportItems.",
+    "Focused app tests cover import mixed valid/invalid records, export formats and validation, citation styles and validation, enrichment validation/no-op, and provider-failure-is-warning.",
+    "HTTP/MCP/CLI fakes updated with deterministic operation implementations; full Go suite, race, vet, gofmt, Rust tests, and clippy pass. E2E harness aborts at graceful-shutdown section (stale ETL PID, owned by task 26).",
+    "Task 21 owns production import parsers and the residual HTTP/CLI parser boundary; task 22 owns enrich persistence and provider integration wiring.",
+    "Audit amendment 2026-08-10: HTTP and CLI still invoke internal/importer.Parse directly. This does not reopen the completed export/cite/enrich dispatch scope, but task 21 must remove the remaining parser orchestration before MVP release."
+  ]
+}

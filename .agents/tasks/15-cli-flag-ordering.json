@@ -1,0 +1,33 @@
+{
+  "id": "15-cli-flag-ordering",
+  "phase": 6,
+  "title": "Make CLI flags position-independent and fail loudly on unknown flags",
+  "description": "Fix cmd/toth so flags after positional arguments are not silently ignored. Observed: 'toth export 6 -format csljson' silently exports bibtex because Go's flag package stops parsing at the first positional arg. Desired: (1) flags work in any position (before or after positionals) for every subcommand; (2) unknown flags produce a clear error rather than silent defaults. Implement a small helper (e.g. normalizeFlags or a custom parser) in commands.go that extracts '-flag value' and '--flag=value' pairs from args regardless of position, validates them against each subcommand's flag set, and passes remaining positionals through. Apply to at least: export, cite, show, update, delete, index, search, note, tag, collection, job, dedup, enrich, import. Keep existing flag names and defaults; keep --yes destructive confirmation, --dry-run, --json (both positions), --all, --out. Add table-driven tests: flags before positionals, flags after positionals, --flag=value form, unknown flag -> exit 2 with a message naming the flag, and no regression to the existing golden JSON tests.",
+  "dependencies": ["10-go-cli"],
+  "domain": "cli",
+  "subagent": "opencode",
+  "docs": [
+    ".agents/manifest.md",
+    "cmd/toth/commands.go",
+    "cmd/toth/commands_test.go"
+  ],
+  "contracts": [
+    "toth binary",
+    "CLI command and flag compatibility"
+  ],
+  "output_packages": [
+    "cmd/toth"
+  ],
+  "output_files": [
+    "cmd/toth/commands.go",
+    "cmd/toth/commands_test.go"
+  ],
+  "acceptance_criteria": [
+    "Table tests prove flag-after-positional works for export/cite/show/update and unknown flags error loudly.",
+    "Existing golden JSON tests (TestGoldenJSONOutputs, TestArgumentParsingAndValidation, TestDestructiveConfirmations) still pass.",
+    "go test ./cmd/toth, go vet ./..., gofmt clean.",
+    "Help text mentions flags can appear before or after the subcommand."
+  ],
+  "status": "done",
+  "attempts": 0
+}

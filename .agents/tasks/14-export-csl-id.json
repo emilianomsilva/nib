@@ -1,0 +1,34 @@
+{
+  "id": "14-export-csl-id",
+  "phase": 6,
+  "title": "Emit stable id field in CSL-JSON output",
+  "description": "Add the CSL-JSON 'id' field to export.RenderCSLJSON so citeproc and other consumers can reference entries. CSL-JSON 1.0.2 specifies a required-ish id: use the DOI when present, otherwise the item's arXiv ID, then ISBN, then a deterministic fallback. Problem: RenderCSLJSON takes schema.CanonicalMetadata which has no numeric item ID, so derive a stable string id: DOI if set; else arxiv_id; else isbn; else a deterministic slug from first-author-lastname + year + title-normalized (same rule the cite-key generator uses — reuse existing helper if present in internal/export). Empty metadata must not panic and must emit a valid non-empty id (e.g. 'item-unknown' only as last resort — prefer deriving from title). Update golden fixtures in internal/export/testdata/golden and any tests asserting exact CSL-JSON output. Multi-item collection output (RenderCSLJSONCollection) must remain one valid JSON array.",
+  "dependencies": ["07-go-export"],
+  "domain": "export",
+  "subagent": "opencode",
+  "docs": [
+    ".agents/manifest.md",
+    "internal/export/csljson.go",
+    "internal/export/doc.go",
+    "internal/export/bibtex.go",
+    "internal/export/testdata/golden/"
+  ],
+  "contracts": [
+    "canonical metadata schema",
+    "export output compatibility"
+  ],
+  "output_packages": [
+    "internal/export"
+  ],
+  "output_files": [
+    "internal/export/csljson.go"
+  ],
+  "acceptance_criteria": [
+    "Every CSL-JSON entry emitted by RenderCSLJSON includes a non-empty 'id' string.",
+    "id precedence is DOI > arxiv_id > isbn > deterministic slug; golden fixtures updated.",
+    "go test ./... and go vet ./... pass; gofmt clean.",
+    "No import changes outside internal/export."
+  ],
+  "status": "done",
+  "attempts": 0
+}

@@ -1,0 +1,24 @@
+{
+  "id": "30-blob-lifecycle-recovery",
+  "phase": 8,
+  "title": "Close content-addressed blob lifecycle and recovery gaps",
+  "description": "Make staged attachment/blob storage recoverable across ETL, schema, persistence, cancellation, duplicate, attachment-delete, and item-delete paths. Propagate storage sync/rename/mkdir failures, preserve blobs shared by content hash, and add a conservative orphan discovery/cleanup policy with dry-run/audit output. Do not delete an uncertain blob or make a GC decision from an incomplete transaction view.",
+  "dependencies": ["29-durable-job-execution", "23-atomic-persistence-jobs"],
+  "domain": "storage",
+  "subagent": "codex",
+  "docs": [".agents/manifest.md", "docs/MVP_AUDIT.md", "docs/PERFORMANCE.md", "internal/storage/attachments.go", "internal/app/ingest.go", "internal/app/attachments.go"],
+  "contracts": ["content-addressed attachment storage", "attachment delete semantics", "data-loss safety", "job/audit recovery"],
+  "output_packages": ["internal/storage", "internal/app", "cmd/toth", "internal/httpapi"],
+  "output_files": ["internal/storage/attachments.go", "internal/storage/repository.go", "internal/app/ingest.go", "internal/app/attachments.go", "cmd/toth/commands.go", "internal/httpapi/router.go"],
+  "acceptance_criteria": [
+    "Every staged-blob failure path either rolls the new blob back safely or records it for conservative recovery; ignored storage errors are eliminated.",
+    "Deleting one attachment/item never removes a blob still referenced by another row, including duplicate-content cases.",
+    "A dry-run and applied orphan-recovery workflow has lock, cancellation, race, and false-positive tests.",
+    "Failure injection covers ETL/schema/persistence/index/job errors and proves no partial authoritative data or unsafe deletion.",
+    "Operator documentation explains storage growth, recovery, and what is safe to remove."
+  ],
+  "status": "done",
+  "attempts": 1,
+  "completed_at": "2026-08-11T00:00:00Z",
+  "review_notes": ["See ../reviews/2026-08-11-mvp-release-gate.md; staged failure recovery, shared references, dry-run/apply, cancellation, and false-positive safety are tested."]
+}

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Toth
+Comment=Local-first academic reference manager
+Exec=toth serve --open
+Icon=toth
+Terminal=false
+Type=Application
+Categories=Office;Education;Science;Database;
+StartupNotify=true
+MimeType=application/pdf;application/x-bibtex;

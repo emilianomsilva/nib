@@ -1,0 +1,24 @@
+{
+  "id": "27-documentation-sync",
+  "phase": 9,
+  "title": "Record verified deployable-MVP state and synchronize all project documentation",
+  "description": "Only after the full MVP release gate is green, update README.md, the canonical docs/ tree, package docs, schema docs, deployment/operator instructions, and every .agents state/review record from measured implementation evidence. Remove audit-blocker language only when its associated acceptance evidence exists. Preserve explicit non-goals and additive contracts.",
+  "dependencies": ["33-full-mvp-release-gate"],
+  "domain": "documentation",
+  "subagent": "codex",
+  "docs": [".agents/README.md", ".agents/manifest.md", ".agents/config.json", "docs/README.md", "docs/MVP_AUDIT.md", "docs/VALIDATION.md", "README.md"],
+  "contracts": ["documented runtime behavior", "agent task/state schema", "deployment and frontend readiness decision"],
+  "output_packages": ["repository-wide"],
+  "output_files": ["README.md", "docs/", ".agents/"],
+  "acceptance_criteria": [
+    "Documentation describes measured implementation behavior, supported deployment topology, limits, recovery semantics, and remaining non-goals without aspirational claims.",
+    "Every .agents task, dependency, status, review note, progress entry, and completion gate is synchronized.",
+    "Validation evidence includes actual command results for Go, Rust, frontend, browser, container, and dependency gates.",
+    "OpenAPI snapshots, frontend contract notes, operator configuration, and trusted ETL transfer policy match the shipped runtime.",
+    "bash .agents/validate.sh passes."
+  ],
+  "status": "done",
+  "attempts": 1,
+  "completed_at": "2026-08-11T00:00:00Z",
+  "review_notes": ["Public docs, validation evidence, frontend/operator notes, review index, and task state were synchronized to measured local release evidence."]
+}

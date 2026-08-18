@@ -1,0 +1,65 @@
+{
+  "title": "Attention Is All You Need",
+  "authorships": [
+    {
+      "author": { "display_name": "Ashish Vaswani" },
+      "raw_affiliation_strings": ["Google Brain"]
+    },
+    {
+      "author": { "display_name": "Noam Shazeer" },
+      "raw_affiliation_strings": ["Google Structure"]
+    }
+  ],
+  "publication_year": 2017,
+  "publication_date": "2017-06-12",
+  "doi": "https://doi.org/10.48550/arxiv.1706.03762",
+  "type": "journal-article",
+  "language": "en",
+  "is_retracted": false,
+  "cited_by_count": 120000,
+  "primary_location": {
+    "source": {
+      "display_name": "Advances in Neural Information Processing Systems",
+      "type": "journal",
+      "host_organization_name": "Curran Associates, Inc.",
+      "issn": ["1049-5258"]
+    }
+  },
+  "biblio": {
+    "volume": "30",
+    "issue": "1",
+    "first_page": "5998",
+    "last_page": "6008"
+  },
+  "ids": {
+    "pmid": "https://pubmed.ncbi.nlm.nih.gov/12345678/",
+    "pmcid": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8765432/"
+  },
+  "locations": [
+    {
+      "landing_page_url": "https://arxiv.org/abs/1706.03762v5"
+    }
+  ],
+  "best_oa_location": {
+    "pdf_url": "https://arxiv.org/pdf/1706.03762.pdf",
+    "license": "cc-by"
+  },
+  "concepts": [
+    { "display_name": "Machine Learning" },
+    { "display_name": "Artificial Intelligence" }
+  ],
+  "abstract_inverted_index": {
+    "The": [0],
+    "dominant": [1],
+    "sequence": [2],
+    "transduction": [3],
+    "models": [4],
+    "are": [5],
+    "based": [6],
+    "on": [7],
+    "complex": [8],
+    "recurrent": [9],
+    "neural": [10],
+    "networks.": [11]
+  }
+}

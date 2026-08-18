@@ -1,0 +1,40 @@
+{
+  "id": "05-go-app-pipeline",
+  "phase": 3,
+  "title": "Implement Go application use cases and the transactional ingest pipeline",
+  "description": "Implement internal/app as the sole domain service. Define typed request/result DTOs for ingest, library CRUD, collections, tags, notes, annotations, citations, jobs, import, export, and dedup; adapters must use these DTOs. Ingest accepts a local path or bytes/name, validates limits, creates a job, calls only etlclient, validates ExtractResponse.metadata_json against schema v1, persists document/item/revision/chunks/attachment transactionally, and records the exact ETL warnings. Use SHA-256 to make repeated ingestion idempotent. Enrichment runs after extraction and before final metadata persistence; any enrichment failure produces a successful ingest with a warning and job trace rather than data loss. Store attachment bytes only for bytes input or copy validated local files atomically. Implement identifier-first deduplication (DOI, ISBN, PMID, arXiv, PMCID, then normalized title+year) and merge that preserves dependent records. Define pagination, stable sort order, validation errors, not-found behavior, and cancellation/deadline propagation consistently. App methods must not return driver, gRPC, or provider-specific types.",
+  "dependencies": [
+    "03-go-storage-migration",
+    "04-go-enrichment",
+    "01-rust-etl-boundary"
+  ],
+  "domain": "application",
+  "subagent": "codex",
+  "docs": [
+    ".agents/manifest.md",
+    "internal/app/",
+    "internal/storage/repository.go"
+  ],
+  "contracts": [
+    "toth.etl.v1",
+    "schemas/canonical-metadata-v1.schema.json"
+  ],
+  "output_packages": [
+    "internal/app"
+  ],
+  "output_files": [
+    "internal/app/service.go",
+    "internal/app/ingest.go",
+    "internal/app/library.go",
+    "internal/app/dedup.go",
+    "internal/app/jobs.go"
+  ],
+  "acceptance_criteria": [
+    "Integration tests with a fake ETL client cover success, duplicate ingest, malformed ETL metadata, ETL failure, and nonfatal enrichment failure.",
+    "No partial rows remain after an ingest persistence error; job state and error are recorded.",
+    "CRUD/dedup tests preserve notes, tags, annotations, citations, and unique attachments when merging.",
+    "Only internal/app coordinates storage, enrichment, and ETL clients."
+  ],
+  "status": "done",
+  "attempts": 0
+}

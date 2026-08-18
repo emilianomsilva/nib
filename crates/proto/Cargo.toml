@@ -1,0 +1,19 @@
+[package]
+name = "toth-proto"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Protobuf type definitions and gRPC service stubs for Toth microservices"
+readme = "README.md"
+documentation = "https://docs.rs/toth-proto"
+
+[build-dependencies]
+tonic-build = "0.12"
+
+[dependencies]
+tonic = "0.12"
+prost = "0.13"
+
+[lints]
+workspace = true

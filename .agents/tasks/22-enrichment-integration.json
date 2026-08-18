@@ -1,0 +1,24 @@
+{
+  "id": "22-enrichment-integration",
+  "phase": 7,
+  "title": "Wire operational enrichment configuration and atomic review/apply semantics",
+  "description": "Connect the existing OpenAlex, Crossref, PubMed, Semantic Scholar, DBLP, Google Books, and Open Library clients to host configuration, application workflows, and documented operator settings. Keep OpenAlex-first targeted fallback policy; do not turn it into parallel provider fan-out. Define validation/not-found/unavailable-client ordering, persist a selected metadata apply and its provenance/audit run atomically, and make provider failures explicit warnings only where existing valid metadata is preserved. Redact keys and sensitive query parameters from all logs, traces, errors, and status output.",
+  "dependencies": ["21-production-import", "04-go-enrichment"],
+  "domain": "enrich",
+  "subagent": "codex",
+  "docs": [".agents/manifest.md", "docs/MVP_AUDIT.md", "docs/METADATA_ENRICHMENT.md", "internal/enrich/client.go", "internal/app/operations.go", "cmd/toth-api/main.go", "cmd/toth-mcp/main.go", "cmd/toth/commands.go"],
+  "contracts": ["canonical metadata schema", "provider provenance", "enrichment preview/apply result", "environment configuration"],
+  "output_packages": ["internal/app", "internal/enrich", "internal/httpapi", "internal/mcp", "cmd/toth", "cmd/toth-api", "cmd/toth-mcp"],
+  "output_files": ["internal/app/operations.go", "internal/app/service.go", "internal/enrich/client.go", "cmd/toth-api/main.go", "cmd/toth-mcp/main.go", "cmd/toth/commands.go", "README.md", "docs/METADATA_ENRICHMENT.md"],
+  "acceptance_criteria": [
+    "All supported provider credentials/settings have explicit configuration names, safe defaults, redaction behavior, and operator documentation.",
+    "Automatic and explicit enrichment invoke the shared client according to the canonical targeted-fallback policy.",
+    "Validation, not-found, unavailable-client, provider-failure, preview, and selected apply behavior are deterministic and covered by fake-provider tests.",
+    "Metadata mutation, provenance, and enrichment history either commit together or report failure without a false applied/preview record.",
+    "No credential, raw provider response, or sensitive query parameter appears in logs, traces, HTTP, MCP, or CLI output."
+  ],
+  "status": "done",
+  "attempts": 1,
+  "completed_at": "2026-08-11T00:00:00Z",
+  "review_notes": ["See ../reviews/2026-08-11-mvp-release-gate.md; host credentials, targeted fallback, redaction, provider warnings, and atomic preview/apply tests pass."]
+}

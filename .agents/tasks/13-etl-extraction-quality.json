@@ -1,0 +1,37 @@
+{
+  "id": "13-etl-extraction-quality",
+  "phase": 6,
+  "title": "Harden PDF title/author extraction against real-world corruption",
+  "description": "Fix crates/etl metadata extraction so real PDFs produce usable titles and authors. Observed failures on the 12 real PDFs in bib/: (1) PDF Info dict titles that are Word-file artifacts ('Microsoft Word - surinamerep-nomap.doc', 'Microsoft Word - IJEP 0_0_ 11 Amankwah et al..doc'); (2) XOR/font-encoded garbage titles such as '*5HVRXUFHV 3ROLF\\ 96 (2024) 105235*' that pass through from the Info dict and suppress the text fallback; (3) UTF-16LE-encoded author strings decoded with String::from_utf8_lossy producing mojibake ('P\\u0000u\\u0000r\\u0000a...'). Fixes: add a title_usability check (reject Word artifacts, strings with low alphabetic ratio, control chars/NULs, '*' or binary-looking content) applied to info-dict titles before accepting them so the text-first-line fallback runs; decode PDF strings with UTF-16 detection (BOM 0xFEFF or NUL-byte pattern) instead of from_utf8_lossy in extract_info_dict and the XMP/URI helpers; improve the extract_title heuristic to handle Title-Case journal titles and reject non-title first lines. Add fixtures: copy 2-3 small PDFs from bib/ (budget ~3MB total, e.g. 'Alfonso et al. - 2021' and 'AGM Activities in Suriname.pdf') into crates/etl/testdata/ and assert their extracted titles/authors in tests, covering the UTF-16, Word-artifact, and garbage-title paths. Do not add new Cargo dependencies (offline/locked workspace); hand-roll UTF-16 decoding. Do not change the public ExtractedDocument/ExtractOptions/EtlError contract or etl.proto.",
+  "dependencies": ["01-rust-etl-boundary"],
+  "domain": "etl",
+  "subagent": "opencode",
+  "docs": [
+    ".agents/manifest.md",
+    "crates/etl/src/metadata.rs",
+    "crates/etl/src/lib.rs",
+    "bib/"
+  ],
+  "contracts": [
+    "ExtractedDocument",
+    "ExtractOptions",
+    "EtlError",
+    "toth.etl.v1",
+    "canonical metadata schema"
+  ],
+  "output_packages": [
+    "crates/etl"
+  ],
+  "output_files": [
+    "crates/etl/src/metadata.rs",
+    "crates/etl/testdata/"
+  ],
+  "acceptance_criteria": [
+    "New tests prove Word-artifact titles, XOR/garbage titles, and UTF-16LE author strings are rejected or decoded correctly.",
+    "Fixture PDFs from bib/ produce their real titles (manual review compares against the filename and paper metadata).",
+    "cargo test --offline --locked -p toth-etl -p toth-proto --all-targets --all-features, clippy -D warnings, and fmt --check pass.",
+    "No change to the public ETL contract or protobuf; no new dependencies."
+  ],
+  "status": "done",
+  "attempts": 0
+}

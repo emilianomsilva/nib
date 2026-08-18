@@ -1,0 +1,24 @@
+{
+  "id": "31-frontend-live-contract",
+  "phase": 8,
+  "title": "Prove frontend-to-backend contracts and core browser workflows live",
+  "description": "Keep fast mocked frontend tests, but add a live contract/check path against the running API and browser-level coverage for the essential researcher workflow. Reconcile every declared frontend resource method and backend-only route as connected, intentionally headless-only, or safely removed without breaking frozen routes. Test error rendering for known unavailable features rather than masking them.",
+  "dependencies": ["30-blob-lifecycle-recovery", "25-adapter-contracts", "28-trusted-etl-transfer", "29-durable-job-execution"],
+  "domain": "frontend",
+  "subagent": "codex",
+  "docs": ["docs/MVP_AUDIT.md", "docs/CONTRACTS.md", "docs/TESTING.md", "internal/httpapi/openapi.go"],
+  "contracts": ["served OpenAPI", "frontend typed resources", "HTTP route paths", "browser accessibility/error behavior"],
+  "output_packages": ["frontend", "internal/httpapi", "scripts"],
+  "output_files": ["frontend/tests/", "frontend/src/api/", "frontend/src/app/App.svelte", "docs/CONTRACTS.md", "docs/TESTING.md", "scripts/mvp-e2e.sh", ".github/workflows/ci.yml"],
+  "acceptance_criteria": [
+    "A repeatable check compares the running API/OpenAPI to frontend resource usage, not only a manual checked-in route list.",
+    "A browser test against a real API completes startup, bounded browse/select, metadata update/conflict display, search, multipart ingest, attachment upload/open, and visible job outcome.",
+    "Unused resource methods and backend-only routes are connected, removed when safely compatible, or explicitly documented/tested as intentional headless surface.",
+    "Known unavailable functionality produces an accessible truthful error/limitation state rather than a false success.",
+    "Frontend check, unit tests, static build, and the live contract/browser suite run in CI."
+  ],
+  "status": "done",
+  "attempts": 1,
+  "completed_at": "2026-08-11T00:00:00Z",
+  "review_notes": ["See ../reviews/2026-08-11-mvp-release-gate.md; 62 live resource calls, 66 API operations, all UI callers, and Chrome workflow pass."]
+}

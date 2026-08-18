@@ -1,0 +1,41 @@
+{
+  "id": "01-rust-etl-boundary",
+  "phase": 1,
+  "title": "Detach Rust ETL from Rust metadata ownership while preserving the ETL gRPC contract",
+  "description": "Refactor crates/etl so it contains an internal, schema-conforming metadata adapter instead of importing the root toth-metadata crate. Preserve every extraction heuristic and all public extraction semantics: ExtractedDocument, ExtractOptions, EtlError, limits, SHA-256, format detection, chunk order, warning codes, and section paths. The adapter must emit metadata JSON that validates against schemas/canonical-metadata-v1.schema.json and preserve legacy field values/provenance. Keep crates/proto/proto/etl.proto package toth.etl.v1, all RPC names and field numbers unchanged. Update the ETL gRPC service to serialize the internal metadata as the validated canonical JSON string. Retain the existing loopback-only and remote-path policy; add explicit tests for Go-compatible inline content and schema-valid metadata for TXT, HTML, EPUB metadata, and PDF fixtures. Do not implement enrichment in Rust. Leave enrich.proto untouched but mark only its Rust docs deprecated.",
+  "dependencies": [
+    "00-schema-contract"
+  ],
+  "domain": "etl",
+  "subagent": "codex",
+  "docs": [
+    ".agents/manifest.md",
+    "crates/etl/src/lib.rs",
+    "crates/proto/proto/etl.proto"
+  ],
+  "contracts": [
+    "ExtractedDocument",
+    "ExtractOptions",
+    "EtlError",
+    "toth.etl.v1"
+  ],
+  "output_packages": [
+    "crates/etl",
+    "crates/proto"
+  ],
+  "output_files": [
+    "crates/etl/src/lib.rs",
+    "crates/etl/src/metadata.rs",
+    "crates/etl/src/grpc.rs",
+    "crates/etl/Cargo.toml"
+  ],
+  "acceptance_criteria": [
+    "cargo test --offline --locked -p toth-etl -p toth-proto --all-targets --all-features passes.",
+    "ETL metadata_json validates against the v1 schema in service and library contract tests.",
+    "A protobuf compatibility test proves the generated Go client can invoke Health and Extract using inline content.",
+    "No crates/etl source imports toth_metadata or enrichment code."
+  ],
+  "status": "done",
+  "attempts": 0
+}
+

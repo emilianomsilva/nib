@@ -1,0 +1,16 @@
+FROM node:22-bookworm AS builder
+
+WORKDIR /src/frontend
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN npm run check && npm run build
+
+FROM nginx:1.27-alpine
+COPY deploy/nginx-ui.conf /etc/nginx/nginx-ui.conf.template
+COPY deploy/entrypoint-ui.sh /usr/local/bin/entrypoint-ui.sh
+COPY --from=builder /src/frontend/dist /usr/share/nginx/html
+RUN chmod +x /usr/local/bin/entrypoint-ui.sh
+
+EXPOSE 8080
+ENTRYPOINT ["/usr/local/bin/entrypoint-ui.sh"]

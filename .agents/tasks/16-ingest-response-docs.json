@@ -1,0 +1,45 @@
+{
+  "id": "16-ingest-response-docs",
+  "phase": 6,
+  "title": "Surface chunk count in ingest results and document search pagination shape",
+  "description": "Two small quality items found in real-use testing. (1) POST /ingest responses and job result_json do not include chunk count, forcing clients to query storage directly; add chunk_count (and section_count if cheap) to the app IngestResult and the HTTP ingest response DTO, and to job result_json. (2) Search API pagination uses nested page.limit/page.offset (not top-level limit/offset); make the OpenAPI JSON and README/docs/DEVELOPMENT.md explicitly document the SearchResult/page shape, and ensure top-level limit/offset are either supported or rejected with a clear validation error rather than silently ignored. Do not change frozen route paths or tool names. Update internal/app tests, router tests, openapi.go, and the affected docs.",
+  "dependencies": [
+    "05-go-app-pipeline",
+    "08-go-http-api",
+    "06-go-fts5"
+  ],
+  "domain": "api",
+  "subagent": "opencode",
+  "docs": [
+    ".agents/manifest.md",
+    "internal/app/ingest.go",
+    "internal/httpapi/router.go",
+    "internal/httpapi/openapi.go",
+    "README.md",
+    "docs/DEVELOPMENT.md"
+  ],
+  "contracts": [
+    "HTTP route paths",
+    "OpenAPI JSON",
+    "canonical metadata schema"
+  ],
+  "output_packages": [
+    "internal/app",
+    "internal/httpapi"
+  ],
+  "output_files": [
+    "internal/app/ingest.go",
+    "internal/httpapi/router.go",
+    "internal/httpapi/openapi.go",
+    "README.md",
+    "docs/DEVELOPMENT.md"
+  ],
+  "acceptance_criteria": [
+    "Ingest response and job result include chunk_count consistent with the stored chunks.",
+    "OpenAPI and docs document the nested page shape; top-level limit/offset behavior is defined (supported or explicit 400).",
+    "go test ./..., go vet ./..., gofmt clean.",
+    "No route path or tool name changes."
+  ],
+  "status": "done",
+  "attempts": 0
+}

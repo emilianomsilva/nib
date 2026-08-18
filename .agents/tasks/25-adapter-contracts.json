@@ -1,0 +1,24 @@
+{
+  "id": "25-adapter-contracts",
+  "phase": 7,
+  "title": "Harden HTTP/OpenAPI, MCP, CLI, and unconnected-surface contracts",
+  "description": "Validate every public adapter against internal/app and frozen compatibility contracts. Add executable router/OpenAPI parity including methods, statuses, parameters, and response/error schemas; redact internal failures at the HTTP boundary. Make MCP JSON argument decoding and numeric validation strict, align process_pdf schema/aliases/document formats, preserve stdout purity, and classify existing headless-only routes/tools explicitly. Ensure CLI uses application operations, reports errors plainly, and has consistent global/subcommand flags. Audit unused frontend resource methods and backend-only endpoints without deleting frozen routes.",
+  "dependencies": ["24-storage-search-locking", "08-go-http-api", "09-go-mcp", "10-go-cli"],
+  "domain": "contracts",
+  "subagent": "codex",
+  "docs": [".agents/manifest.md", "docs/MVP_AUDIT.md", "docs/CONTRACTS.md", "internal/httpapi/openapi.go", "internal/httpapi/router.go", "internal/mcp/server.go", "internal/mcp/tools.go", "cmd/toth/commands.go"],
+  "contracts": ["HTTP route paths", "OpenAPI document", "HTTP error envelope", "MCP stdio JSON-RPC", "CLI command names"],
+  "output_packages": ["internal/httpapi", "internal/mcp", "cmd/toth", "internal/app"],
+  "output_files": ["internal/httpapi/openapi.go", "internal/httpapi/router.go", "internal/httpapi/router_test.go", "internal/mcp/server.go", "internal/mcp/tools.go", "cmd/toth/commands.go", "docs/CONTRACTS.md"],
+  "acceptance_criteria": [
+    "A test compares the live router and served OpenAPI for every method/path, declared status, parameter, and response/error shape.",
+    "HTTP rejects malformed/trailing input, applies trusted-path/loopback rules deliberately, and never returns raw internal SQL/filesystem/provider errors.",
+    "MCP invalid JSON, wrong parameter types, fractional integer values, unknown tools, notifications, aliases, and stdout purity have transcript coverage.",
+    "CLI flags work before/after subcommands and all failures are visible; adapters contain no parser/provider/ETL/storage orchestration.",
+    "Every frontend-declared but uncalled resource method and backend-only route is connected, removed when safely additive, or documented/tested as intentional headless surface."
+  ],
+  "status": "done",
+  "attempts": 1,
+  "completed_at": "2026-08-11T00:00:00Z",
+  "review_notes": ["See ../reviews/2026-08-11-mvp-release-gate.md; live HTTP/OpenAPI, frontend surface, MCP, CLI, and sanitized error checks pass."]
+}

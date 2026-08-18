@@ -1,0 +1,35 @@
+{
+  "id": "00-schema-contract",
+  "phase": 0,
+  "title": "Define the versioned canonical metadata JSON Schema and cross-language fixtures",
+  "description": "Create schemas/canonical-metadata-v1.schema.json as Draft 2020-12. It is the only authoritative CanonicalMetadata vocabulary. Model every current v1 field: schema_version, title, authors, journal, year, doi, abstract_text, topics, oa_pdf_url, source_type, is_retracted, volume, issue, pages, publisher, issn, isbn, url, editors, cited_by_count, language, date, pmid, pmcid, arxiv_id, conference_name, series, place, journal_abbreviation, number_of_pages, short_title, rights, container_title, book_title, edition, chapter_number, institution, report_number, conference_date, site_title, access_date, creators, identifiers, provenance, and type_specific. Require schema_version=1 and title; require every collection-valued field to be an array and every optional scalar to be explicit null-or-value, so Rust and Go never disagree over omitted values. Set additionalProperties:false except within type_specific. Define Creator(name, role), Identifier(kind, value), and FieldProvenance(source, field) in $defs. Constrain roles, identifier kinds, and canonical source_type values to the existing kebab-case vocabulary. Add valid and invalid fixtures plus a human-readable schema README stating additive-vs-breaking version rules. This task creates only the language-neutral contract and fixtures; the Go model/validator belongs to 02-go-bootstrap and the Rust adapter belongs to 01-rust-etl-boundary. Do not retain the root Rust metadata crate as the authority.",
+  "dependencies": [],
+  "domain": "schema",
+  "subagent": "codex",
+  "docs": [
+    ".agents/manifest.md",
+    "schemas/README.md",
+    "crates/etl/src/lib.rs"
+  ],
+  "contracts": [
+    "schemas/canonical-metadata-v1.schema.json",
+    "crates/etl/src/lib.rs"
+  ],
+  "output_packages": [
+    "schemas"
+  ],
+  "output_files": [
+    "schemas/canonical-metadata-v1.schema.json",
+    "schemas/fixtures/valid-v1.json",
+    "schemas/fixtures/",
+    "schemas/README.md"
+  ],
+  "acceptance_criteria": [
+    "The schema accepts every valid fixture and rejects every invalid fixture.",
+    "Every fixture is reviewed against the existing Rust CanonicalMetadata serialization and its expected result is recorded.",
+    "All v1 field names, nullability, enums, and schema_version=1 are documented and test-locked.",
+    "No application or provider code defines an alternate metadata shape."
+  ],
+  "status": "done",
+  "attempts": 0
+}

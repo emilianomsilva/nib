@@ -1,0 +1,24 @@
+{
+  "id": "24-storage-search-locking",
+  "phase": 7,
+  "title": "Complete storage ownership for search, indexes, pagination, and locking",
+  "description": "Keep all search SQL, FTS rebuilds, counts, pagination, health queries, attachment validation, and configured process locking behind typed internal/storage methods. Remove application database-provider escape hatches and ensure tests populate or rebuild the separate derived IndexStore when they assert search behavior. Preserve bounded keyset semantics and deterministic FTS5 ordering.",
+  "dependencies": ["23-atomic-persistence-jobs", "06-go-fts5"],
+  "domain": "storage",
+  "subagent": "codex",
+  "docs": [".agents/manifest.md", "docs/MVP_AUDIT.md", "docs/PERFORMANCE.md", "internal/storage/fts.go", "internal/storage/lock.go", "internal/storage/sqlite.go", "internal/app/search.go"],
+  "contracts": ["SQLite lock behavior", "search response shape", "FTS5 ranking", "index rebuild behavior"],
+  "output_packages": ["internal/storage", "internal/app"],
+  "output_files": ["internal/storage/fts.go", "internal/storage/lock.go", "internal/storage/sqlite.go", "internal/app/search.go", "internal/app/operations_test.go"],
+  "acceptance_criteria": [
+    "Application code has no raw database-provider or SQL search escape hatch.",
+    "Search/list operations use bounded SQL pagination and deterministic ordering; tests seed the derived index intentionally.",
+    "FTS rebuild, health metrics, and index availability are typed repository operations with focused tests.",
+    "Configured TOTH_LOCK_PATH controls the actual lock file and lock contention/cancellation behavior is tested.",
+    "A missing or stale derived index has defined repair/rebuild behavior and does not cause misleading empty-search test assertions."
+  ],
+  "status": "done",
+  "attempts": 1,
+  "completed_at": "2026-08-11T00:00:00Z",
+  "review_notes": ["See ../reviews/2026-08-11-mvp-release-gate.md; storage ownership, bounded search, derived-index behavior, and lock contention checks pass."]
+}

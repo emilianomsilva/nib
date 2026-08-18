@@ -1,0 +1,24 @@
+{
+  "id": "28-trusted-etl-transfer",
+  "phase": 8,
+  "title": "Make API-to-ETL document transfer deployable and test real multipart paths",
+  "description": "Implement the audited Compose deployment contract for browser uploads. The planned MVP design is a private API/ETL network, ETL with no published host port, the same TOTH_DATA_DIR volume mounted read-only at the identical path in ETL, and TOTH_ETL_ALLOW_REMOTE_PATH_ACCESS=true only for that explicit trusted peer. Harden HTTP path-source handling so untrusted HTTP callers cannot ask the API/ETL to read arbitrary server paths. Reconcile the host request limit with the 256 MiB unary gRPC limit, or add/test an additive transfer mechanism. Preserve frozen routes and local CLI/MCP behavior.",
+  "dependencies": ["26-backend-quality-gate"],
+  "domain": "deployment",
+  "subagent": "codex",
+  "docs": [".agents/manifest.md", "docs/MVP_AUDIT.md", "docs/PERFORMANCE.md", "crates/etl/README.md", "compose.yaml", "Containerfile.api", "Containerfile.etl", "internal/app/ingest.go", "internal/app/attachments.go"],
+  "contracts": ["HTTP ingest route", "attachment upload route", "toth.etl.v1 source policy", "container network/data-volume policy"],
+  "output_packages": ["deployment", "internal/app", "internal/httpapi", "internal/etlclient", "crates/etl"],
+  "output_files": ["compose.yaml", "Containerfile.api", "Containerfile.etl", "scripts/compose-smoke.sh", "internal/httpapi/router.go", "internal/app/ingest.go", "internal/app/attachments.go", "crates/etl/README.md"],
+  "acceptance_criteria": [
+    "A private, explicit trusted path-transfer policy is implemented; ETL sees the API blob path read-only and has no public host port in the default Compose deployment.",
+    "A network-exposed HTTP request cannot cause arbitrary local path extraction; path compatibility has deliberate loopback/config gating and tests.",
+    "Configured API upload limits are compatible with the selected ETL transfer/response limits and are documented.",
+    "Compose smoke uploads a multipart supported document, adds an attachment, verifies extracted item/chunks, and proves persistence across an API restart.",
+    "Container cleanup verifies no Toth service or test volume remains unexpectedly, and failures return a nonzero result."
+  ],
+  "status": "done",
+  "attempts": 1,
+  "completed_at": "2026-08-11T00:00:00Z",
+  "review_notes": ["See ../reviews/2026-08-11-mvp-release-gate.md; private read-only volume transfer, 256 MiB limits, multipart ingest, and cleanup checks pass."]
+}

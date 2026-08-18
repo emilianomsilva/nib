@@ -1,0 +1,40 @@
+{
+  "id": "02-go-bootstrap",
+  "phase": 1,
+  "title": "Create the Go module and shared service boundaries",
+  "description": "Create go.mod with module github.com/toth-rs/toth and pin a pure-Go SQLite driver with FTS5 support, grpc/protobuf, JSON Schema validation, an HTTP router, structured logging, and an MCP-compatible JSON-RPC implementation. Create cmd/toth-api, cmd/toth-mcp, cmd/toth and internal/{schema,etlclient,storage,enrich,app,export,httpapi,mcp}. Add a reproducible protobuf generation command which consumes crates/proto/proto/etl.proto without editing generated files; committed generated Go code is allowed only when the command and version are pinned. Implement internal/etlclient with a narrow Extract/Health interface, request size limits, deadlines, conversion of gRPC statuses to typed Go errors, and no filesystem fallback. Centralize config: data directory, database path, attachment directory, lock path, ETL address, provider cache path, HTTP port, log format, and request limits. Defaults must match the current service (data local, ETL http://127.0.0.1:50051, API 8095) and environment-variable overrides must be documented. This task creates scaffolding and interfaces only; it must not contain SQL, HTTP routes, provider calls, or business behavior.",
+  "dependencies": [
+    "00-schema-contract",
+    "01-rust-etl-boundary"
+  ],
+  "domain": "go-foundation",
+  "subagent": "codex",
+  "docs": [
+    ".agents/manifest.md",
+    "crates/proto/proto/etl.proto"
+  ],
+  "contracts": [
+    "toth.etl.v1",
+    "schemas/canonical-metadata-v1.schema.json"
+  ],
+  "output_packages": [
+    "go"
+  ],
+  "output_files": [
+    "go.mod",
+    "cmd/toth-api/main.go",
+    "cmd/toth-mcp/main.go",
+    "cmd/toth/main.go",
+    "internal/etlclient/client.go",
+    "internal/app/config.go"
+  ],
+  "acceptance_criteria": [
+    "go test ./... and go vet ./... pass.",
+    "go generate regenerates ETL bindings from etl.proto without modifying proto source.",
+    "Configuration parsing has table tests for defaults, overrides, malformed addresses, and invalid limits.",
+    "Only internal/etlclient imports generated ETL RPC types."
+  ],
+  "status": "done",
+  "attempts": 0
+}
+

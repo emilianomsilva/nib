@@ -1,0 +1,109 @@
+{
+  "name": "Toth Deployable MVP Orchestrator",
+  "version": "5.0.0",
+  "language": "en",
+  "max_concurrent": 1,
+  "default_timeout_seconds": 900,
+  "default_subagent": "codex",
+  "subagents": {
+    "agy": { "command": "agy", "mode": "-p", "default_model": "gemini-3.6-flash-low" },
+    "codex": { "command": "codex", "mode": "exec", "default_model": "gpt-5.6-luna" },
+    "opencode": { "command": "opencode", "mode": "run", "default_model": null }
+  },
+  "review": {
+    "run_fmt": true,
+    "run_clippy": true,
+    "run_tests": true,
+    "run_race": true,
+    "run_vet": true,
+    "run_frontend": true,
+    "run_live_contract": true,
+    "run_browser_workflow": true,
+    "run_e2e": true,
+    "run_container_smoke": true,
+    "run_dependency_audit": true,
+    "cargo_build_jobs": 3,
+    "max_debug_iterations": 2,
+    "required_evidence": [
+      "focused tests",
+      "relevant full verification",
+      "live contract evidence when an adapter changes",
+      "diff review",
+      "contract, data-loss, and deployment-security review",
+      "review note"
+    ]
+  },
+  "required_checks": [
+    "export CARGO_BUILD_JOBS=3",
+    "cargo test --offline --locked -p toth-etl -p toth-proto --all-targets --all-features",
+    "go test ./...",
+    "go test -race ./...",
+    "go vet ./...",
+    "go run golang.org/x/vuln/cmd/govulncheck@latest ./...",
+    "cargo audit --file Cargo.lock",
+    "cargo clippy --offline --locked -p toth-etl -p toth-proto --all-targets --all-features -- -D warnings",
+    "cargo fmt --all -- --check",
+    "test -z \"$(gofmt -l $(rg --files -g '*.go'))\"",
+    "cd frontend && npm run check && npm test && npm run build",
+    "cd frontend && npm audit --audit-level=high",
+    "bash scripts/mvp-e2e.sh",
+    "bash scripts/compose-smoke.sh",
+    "bash .agents/validate.sh"
+  ],
+  "state_file": ".agents/state/progress.json",
+  "tasks_dir": ".agents/tasks",
+  "reviews_dir": ".agents/reviews",
+  "manifest": ".agents/manifest.md",
+  "validator": ".agents/validate.sh",
+  "dispatch": {
+    "context_helper": ".agents/dispatch-context.sh",
+    "path_mode": "absolute",
+    "repo_root_command": "git rev-parse --show-toplevel (or validated source-root fallback)",
+    "required_context_fields": [
+      "repo_root",
+      "workdir",
+      "manifest",
+      "config",
+      "state_file",
+      "task_file",
+      "task_docs",
+      "output_files"
+    ],
+    "subagent_instruction": "Use the supplied absolute paths directly; do not reconstruct paths from the current directory."
+  },
+  "project": {
+    "languages": ["go", "rust", "typescript", "svelte"],
+    "go_module": "github.com/toth-rs/toth",
+    "rust_scope": ["crates/etl", "crates/proto"],
+    "canonical_schema": "schemas/canonical-metadata-v1.schema.json",
+    "no_auth": true,
+    "no_embedding": true,
+    "search_backend": "sqlite-fts5",
+    "mcp_transport": "stdio",
+    "storage_backend": "sqlite",
+    "frontend_status": "production-verified-locally; Docker/hosted-CI-gated",
+    "mvp_audit": "docs/MVP_AUDIT.md"
+  },
+  "completion_gate": {
+    "required_tasks": [
+      "20-app-boundary",
+      "21-production-import",
+      "22-enrichment-integration",
+      "23-atomic-persistence-jobs",
+      "24-storage-search-locking",
+      "25-adapter-contracts",
+      "26-backend-quality-gate",
+      "28-trusted-etl-transfer",
+      "29-durable-job-execution",
+      "30-blob-lifecycle-recovery",
+      "31-frontend-live-contract",
+      "32-production-frontend-delivery",
+      "33-full-mvp-release-gate",
+      "27-documentation-sync"
+    ],
+    "frontend_allowed": true,
+    "release_ready": true,
+    "requires_clean_agent_state": true,
+    "requires_review_artifact": true
+  }
+}

@@ -1,0 +1,328 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://toth.local/schemas/canonical-metadata-v1.schema.json",
+  "title": "CanonicalMetadata",
+  "description": "Language-neutral v1 canonical metadata schema for Toth.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "title",
+    "authors",
+    "journal",
+    "year",
+    "doi",
+    "abstract_text",
+    "topics",
+    "oa_pdf_url",
+    "source_type",
+    "is_retracted",
+    "volume",
+    "issue",
+    "pages",
+    "publisher",
+    "issn",
+    "isbn",
+    "url",
+    "editors",
+    "cited_by_count",
+    "language",
+    "date",
+    "pmid",
+    "pmcid",
+    "arxiv_id",
+    "conference_name",
+    "series",
+    "place",
+    "journal_abbreviation",
+    "number_of_pages",
+    "short_title",
+    "rights",
+    "container_title",
+    "book_title",
+    "edition",
+    "chapter_number",
+    "institution",
+    "report_number",
+    "conference_date",
+    "site_title",
+    "access_date",
+    "creators",
+    "identifiers",
+    "provenance",
+    "type_specific"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Schema version indicator. Must be exactly 1."
+    },
+    "title": {
+      "type": "string",
+      "description": "Primary title of the paper or document."
+    },
+    "authors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "List of author names."
+    },
+    "journal": {
+      "type": ["string", "null"],
+      "description": "Journal or publication venue name."
+    },
+    "year": {
+      "type": ["integer", "null"],
+      "description": "Publication year."
+    },
+    "doi": {
+      "type": ["string", "null"],
+      "description": "Digital Object Identifier."
+    },
+    "abstract_text": {
+      "type": ["string", "null"],
+      "description": "Full abstract text."
+    },
+    "topics": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Topics or keywords associated with the document."
+    },
+    "oa_pdf_url": {
+      "type": ["string", "null"],
+      "description": "Open Access PDF URL if available."
+    },
+    "source_type": {
+      "type": ["string", "null"],
+      "enum": [
+        "journal-article",
+        "book",
+        "book-chapter",
+        "conference-paper",
+        "thesis",
+        "preprint",
+        "dataset",
+        "standard",
+        "patent",
+        "webpage",
+        "report",
+        "other",
+        null
+      ],
+      "description": "Canonical document type classification in kebab-case."
+    },
+    "is_retracted": {
+      "type": ["boolean", "null"],
+      "description": "Flag indicating if the paper has been retracted."
+    },
+    "volume": {
+      "type": ["string", "null"],
+      "description": "Journal or book volume."
+    },
+    "issue": {
+      "type": ["string", "null"],
+      "description": "Journal issue number."
+    },
+    "pages": {
+      "type": ["string", "null"],
+      "description": "Page range (e.g. '10-25')."
+    },
+    "publisher": {
+      "type": ["string", "null"],
+      "description": "Publisher name."
+    },
+    "issn": {
+      "type": ["string", "null"],
+      "description": "International Standard Serial Number."
+    },
+    "isbn": {
+      "type": ["string", "null"],
+      "description": "International Standard Book Number."
+    },
+    "url": {
+      "type": ["string", "null"],
+      "description": "Canonical web URL."
+    },
+    "editors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "List of editor names."
+    },
+    "cited_by_count": {
+      "type": ["integer", "null"],
+      "description": "Citation count."
+    },
+    "language": {
+      "type": ["string", "null"],
+      "description": "Language code (e.g. 'en')."
+    },
+    "date": {
+      "type": ["string", "null"],
+      "description": "Publication date string."
+    },
+    "pmid": {
+      "type": ["string", "null"],
+      "description": "PubMed ID."
+    },
+    "pmcid": {
+      "type": ["string", "null"],
+      "description": "PubMed Central ID."
+    },
+    "arxiv_id": {
+      "type": ["string", "null"],
+      "description": "arXiv identifier."
+    },
+    "conference_name": {
+      "type": ["string", "null"],
+      "description": "Conference name."
+    },
+    "series": {
+      "type": ["string", "null"],
+      "description": "Book or proceedings series."
+    },
+    "place": {
+      "type": ["string", "null"],
+      "description": "Publication or conference location."
+    },
+    "journal_abbreviation": {
+      "type": ["string", "null"],
+      "description": "Abbreviated journal title."
+    },
+    "number_of_pages": {
+      "type": ["integer", "null"],
+      "description": "Total count of pages."
+    },
+    "short_title": {
+      "type": ["string", "null"],
+      "description": "Short or abbreviated title."
+    },
+    "rights": {
+      "type": ["string", "null"],
+      "description": "Licensing or copyright info."
+    },
+    "container_title": {
+      "type": ["string", "null"],
+      "description": "Title of container (e.g. journal or proceedings)."
+    },
+    "book_title": {
+      "type": ["string", "null"],
+      "description": "Book title for book chapters."
+    },
+    "edition": {
+      "type": ["string", "null"],
+      "description": "Edition description or number."
+    },
+    "chapter_number": {
+      "type": ["string", "null"],
+      "description": "Chapter number."
+    },
+    "institution": {
+      "type": ["string", "null"],
+      "description": "Academic or research institution."
+    },
+    "report_number": {
+      "type": ["string", "null"],
+      "description": "Report identifier or number."
+    },
+    "conference_date": {
+      "type": ["string", "null"],
+      "description": "Date or date range of conference."
+    },
+    "site_title": {
+      "type": ["string", "null"],
+      "description": "Website title for webpage entries."
+    },
+    "access_date": {
+      "type": ["string", "null"],
+      "description": "Date when webpage/resource was accessed."
+    },
+    "creators": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Creator"
+      },
+      "description": "Explicit creator records with roles."
+    },
+    "identifiers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Identifier"
+      },
+      "description": "Normalized identifier list."
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/FieldProvenance"
+      },
+      "description": "Provenance metadata keyed by target field name."
+    },
+    "type_specific": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Type-specific metadata stencil key-value pairs."
+    }
+  },
+  "$defs": {
+    "Creator": {
+      "type": "object",
+      "required": ["name", "role"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "author",
+            "editor",
+            "translator",
+            "compiler",
+            "corporate"
+          ]
+        }
+      }
+    },
+    "Identifier": {
+      "type": "object",
+      "required": ["kind", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "doi",
+            "isbn",
+            "issn",
+            "pmid",
+            "pmcid",
+            "arxiv"
+          ]
+        },
+        "value": {
+          "type": "string"
+        }
+      }
+    },
+    "FieldProvenance": {
+      "type": "object",
+      "required": ["source", "field"],
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "field": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

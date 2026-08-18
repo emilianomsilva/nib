@@ -1,0 +1,22 @@
+FROM rust:1.88-bookworm AS builder
+WORKDIR /src
+COPY . .
+RUN apt-get update \
+    && apt-get install --no-install-recommends --yes protobuf-compiler \
+    && rm -rf /var/lib/apt/lists/*
+ENV CARGO_BUILD_JOBS=3
+RUN cargo build --release --locked -p toth-etl --features grpc --bin toth-etl-service
+
+FROM debian:bookworm-slim
+RUN apt-get update \
+    && apt-get install --no-install-recommends --yes netcat-openbsd antiword libgcc-s1 ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --create-home --uid 10001 etl
+COPY --from=builder /src/target/release/toth-etl-service /usr/local/bin/toth-etl-service
+USER etl
+ENV TOTH_ETL_BIND=0.0.0.0:50051
+ENV TOTH_ETL_ALLOW_REMOTE_BIND=true
+ENV TOTH_ETL_ALLOW_REMOTE_PATH_ACCESS=false
+ENV TOTH_ETL_MAX_CONCURRENT=1
+EXPOSE 50051
+ENTRYPOINT ["/usr/local/bin/toth-etl-service"]

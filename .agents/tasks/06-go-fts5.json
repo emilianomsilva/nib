@@ -1,0 +1,39 @@
+{
+  "id": "06-go-fts5",
+  "phase": 3,
+  "title": "Add deterministic SQLite FTS5 indexing and search use cases",
+  "description": "Extend internal/storage migrations with external-content FTS5 tables for library items and chunks plus insert/update/delete triggers. Index title, authors, abstract, journal, and tags for items; index chunk text and section for chunks. Ensure migrations backfill existing rows and provide an idempotent rebuild operation used after imports. Implement app search DTOs with validated query, scope items|chunks|both, bounded limit/offset, and optional filters for collection, tag, document type, and starred state. Use FTS5 MATCH and bm25 with documented fixed column weights. Results must order by ascending BM25 score then stable entity ID; empty/invalid FTS syntax must return a typed validation error rather than raw SQLite text. Return matched field, snippet with safe highlighting metadata (not HTML), score, and pagination information. There is no semantic/vector fallback.",
+  "dependencies": [
+    "03-go-storage-migration",
+    "05-go-app-pipeline"
+  ],
+  "domain": "search",
+  "subagent": "codex",
+  "docs": [
+    ".agents/manifest.md",
+    "internal/app/search.go",
+    "internal/storage/fts.go",
+    "internal/storage/migrations.go"
+  ],
+  "contracts": [
+    "SQLite FTS5",
+    "deterministic search ordering"
+  ],
+  "output_packages": [
+    "internal/storage",
+    "internal/app"
+  ],
+  "output_files": [
+    "internal/storage/fts.go",
+    "internal/storage/migrations.go",
+    "internal/app/search.go"
+  ],
+  "acceptance_criteria": [
+    "Migration/backfill tests search records inserted before FTS migration.",
+    "Trigger tests prove item, tag, and chunk mutations immediately affect results.",
+    "Search tests lock BM25 ordering, tie breaks, filters, scope, pagination, snippets, and invalid queries.",
+    "No search path uses embeddings, external search, or unbounded SQL interpolation."
+  ],
+  "status": "done",
+  "attempts": 0
+}

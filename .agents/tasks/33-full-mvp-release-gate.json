@@ -1,0 +1,24 @@
+{
+  "id": "33-full-mvp-release-gate",
+  "phase": 9,
+  "title": "Pass the full deployable-MVP release gate and dependency review",
+  "description": "Run the complete release suite only after implementation tasks 21–32 are done. Resolve all P0/P1 audit findings, run Go/Rust/frontend/browser/container checks from a clean environment, verify the live deployment workflow, and record dependency/advisory evidence for Go, npm, and Rust. Review intentional dead/compatibility-only code such as the deprecated enrich proto and ETL dump example; retain, harden, or remove each with a compatibility note. Do not close on a partial mocked or inline-only smoke result.",
+  "dependencies": ["26-backend-quality-gate", "28-trusted-etl-transfer", "29-durable-job-execution", "30-blob-lifecycle-recovery", "31-frontend-live-contract", "32-production-frontend-delivery"],
+  "domain": "release",
+  "subagent": "codex",
+  "docs": [".agents/manifest.md", ".agents/config.json", "docs/TESTING.md", "docs/MVP_AUDIT.md", "docs/VALIDATION.md"],
+  "contracts": ["deployable MVP definition", "frozen contracts", "dependency/advisory policy", "release evidence"],
+  "output_packages": ["repository-wide"],
+  "output_files": [".github/workflows/ci.yml", "scripts/mvp-e2e.sh", "scripts/compose-smoke.sh", "docs/VALIDATION.md", ".agents/reviews/"],
+  "acceptance_criteria": [
+    "All mandatory Go/Rust/frontend checks, live contract checks, browser workflows, and multipart-aware Compose deployment checks are green from a clean environment.",
+    "The release workflow proves persistent data, process locking, trusted ETL transfer, job recovery/retry, blob recovery, and graceful cleanup.",
+    "npm audit, govulncheck, and a locked Rust advisory/SBOM scan are recorded; unresolved critical/high advisories require an explicit approved risk decision.",
+    "No P0/P1 item in docs/MVP_AUDIT.md remains open; compatibility-only/dead diagnostic code has an explicit retain/harden/remove decision.",
+    "A review artifact contains commands, results, contract/data-loss/security review, and the decision before task 27 updates public documentation."
+  ],
+  "status": "done",
+  "attempts": 1,
+  "completed_at": "2026-08-11T00:00:00Z",
+  "review_notes": ["See ../reviews/2026-08-11-mvp-release-gate.md; complete local release suite and npm/Go/Rust advisory scans pass with documented environment warnings."]
+}

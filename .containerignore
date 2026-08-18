@@ -1,0 +1,10 @@
+.git
+.codegraph
+.codex
+.agents
+target
+bib
+*.db
+*.pdf
+*.crate
+*.log

@@ -1,0 +1,32 @@
+{
+  "id": "19-mcp-notification-id",
+  "phase": 6,
+  "title": "Return -32600 for notifications sent with an id",
+  "description": "Minor protocol robustness issue found in real-use testing: an MCP notification sent WITH an id (e.g. {\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"notifications/initialized\"}) is treated as a request and returns -32601 Method not found. Per JSON-RPC 2.0, a message with an id is a request, and a request for a notification-only method should return -32600 Invalid Request (or be handled as a notification). Fix in internal/mcp/server.go handleRequest: for methods starting with 'notifications/' (or 'initialized'), if the message has an id, respond with CodeInvalidRequest (-32600) and a clear message, or simply treat it as a notification and send no response (preferred: no response, matching MCP spec behavior for notifications regardless of id). Add a transcript test in internal/mcp/mcp_test.go covering: notification with id -> no response or -32600 (document which), notification without id -> no response, and no regression to existing tests.",
+  "dependencies": ["09-go-mcp"],
+  "domain": "mcp",
+  "subagent": "opencode",
+  "docs": [
+    ".agents/manifest.md",
+    "internal/mcp/server.go",
+    "internal/mcp/mcp_test.go"
+  ],
+  "contracts": [
+    "MCP stdio",
+    "released MCP tool names"
+  ],
+  "output_packages": [
+    "internal/mcp"
+  ],
+  "output_files": [
+    "internal/mcp/server.go",
+    "internal/mcp/mcp_test.go"
+  ],
+  "acceptance_criteria": [
+    "Notification with id no longer returns -32601; behavior is defined and tested.",
+    "Existing MCP transcript and stdout-purity tests pass.",
+    "go test ./internal/mcp, go vet ./..., gofmt clean."
+  ],
+  "status": "done",
+  "attempts": 0
+}

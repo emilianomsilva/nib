@@ -1,0 +1,37 @@
+{
+  "id": "04-go-enrichment",
+  "phase": 2,
+  "title": "Implement deterministic Go metadata enrichment with provider isolation and cache",
+  "description": "Port enrichment behavior to internal/enrich for OpenAlex, Crossref, PubMed, Semantic Scholar, DBLP, Google Books, and Open Library. Each provider has a typed client, request/response DTOs, fixture-driven parser, timeout, per-provider rate limiter, 429 retry policy, circuit breaker, and cache key derived from the fully normalized request URL. Never make live network calls in tests. Normalize DOI, ISBN, ISSN, PMID, PMCID, and arXiv identifiers before lookup. Implement a deterministic provider precedence and field merge table: preserve nonempty extracted/user fields unless a provider has explicitly higher authority for that field; union normalized identifiers/topics; record field-level provenance; never silently replace a manually edited value. Cache successful and negative responses with a 30-day TTL and do not cache transient errors. Enrichment returns an outcome containing metadata, provider trace, and nonfatal warnings; it never writes SQLite itself and has no gRPC service.",
+  "dependencies": [
+    "00-schema-contract",
+    "02-go-bootstrap"
+  ],
+  "domain": "enrich",
+  "subagent": "codex",
+  "docs": [
+    ".agents/manifest.md",
+    "internal/enrich/client.go",
+    "internal/enrich/merge.go",
+    "internal/enrich/providers/"
+  ],
+  "contracts": [
+    "schemas/canonical-metadata-v1.schema.json"
+  ],
+  "output_packages": [
+    "internal/enrich"
+  ],
+  "output_files": [
+    "internal/enrich/client.go",
+    "internal/enrich/merge.go",
+    "internal/enrich/providers/"
+  ],
+  "acceptance_criteria": [
+    "Provider parser tests use checked-in fixtures for all seven providers and create schema-valid metadata.",
+    "Merge table tests cover conflicts, provenance, identifier normalization, and deterministic repeated results.",
+    "Tests prove 429/backoff/circuit/cache behavior without network access.",
+    "No enrich package imports storage, app, HTTP, MCP, or CLI packages."
+  ],
+  "status": "done",
+  "attempts": 0
+}

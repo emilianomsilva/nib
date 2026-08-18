@@ -1,0 +1,39 @@
+{
+  "id": "08-go-http-api",
+  "phase": 4,
+  "title": "Build the Go HTTP API as a thin application adapter with OpenAPI contract",
+  "description": "Implement internal/httpapi and cmd/toth-api. Preserve the existing planned route family: health, ingest, search, item CRUD, collections, tags, notes, annotations, citations, jobs, import, export, cite, dedup, and OpenAPI JSON. Define request/response JSON DTOs separately from storage rows and map typed app errors to stable HTTP status/code/message responses. Ingest supports path only for trusted local deployments and bytes upload with explicit body limits; it never exposes ETL path access remotely. Enforce JSON content type, request deadlines, bounded pagination, consistent validation error arrays, and graceful shutdown. Serve /openapi.json generated or maintained from the same DTO source; no authentication middleware. Include CORS only if current deployment requires it, with a documented local-first default. HTTP handlers contain no SQL, provider, exporter logic, or gRPC construction.",
+  "dependencies": [
+    "05-go-app-pipeline",
+    "06-go-fts5",
+    "07-go-export"
+  ],
+  "domain": "api",
+  "subagent": "codex",
+  "docs": [
+    ".agents/manifest.md",
+    "internal/httpapi/",
+    "cmd/toth-api/"
+  ],
+  "contracts": [
+    "HTTP route paths",
+    "OpenAPI JSON"
+  ],
+  "output_packages": [
+    "cmd/toth-api",
+    "internal/httpapi"
+  ],
+  "output_files": [
+    "cmd/toth-api/main.go",
+    "internal/httpapi/router.go",
+    "internal/httpapi/openapi.go"
+  ],
+  "acceptance_criteria": [
+    "httptest contract tests cover successful and invalid requests for every route family.",
+    "OpenAPI describes every public operation, required field, error response, and schema-v1 metadata payload.",
+    "Health reports service status, ETL reachability, DB information without secrets, and version.",
+    "Static checks prove handlers depend only on app interfaces."
+  ],
+  "status": "done",
+  "attempts": 1
+}

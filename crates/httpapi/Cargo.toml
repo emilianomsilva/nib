@@ -1,0 +1,32 @@
+[package]
+name = "toth-httpapi"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+license = "AGPL-3.0-or-later"
+description = "High-performance Axum HTTP API and embedded Web UI server for Toth"
+readme = "README.md"
+
+[dependencies]
+toth-app = { path = "../app" }
+toth-storage = { path = "../storage" }
+toth-codec = { path = "../codec" }
+toth-enrich = { path = "../enrich" }
+toth-etl = { path = "../etl" }
+base64 = "0.22"
+axum = { version = "0.8", features = ["multipart"] }
+tower = "0.5"
+tower-http = { version = "0.6", features = ["cors", "timeout", "trace", "fs"] }
+rust-embed = "8"
+utoipa = { version = "5", features = ["axum_extras"] }
+metrics = "0.24"
+metrics-exporter-prometheus = "0.16"
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tracing = "0.1"
+thiserror = "2"
+
+[dev-dependencies]
+tempfile = "3"
+reqwest = { version = "0.12", features = ["json", "multipart"] }

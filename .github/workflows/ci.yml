@@ -1,0 +1,124 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+env:
+  CARGO_BUILD_JOBS: 3
+
+jobs:
+  validate-agents:
+    name: Validate Agent Metadata
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: sudo apt-get update && sudo apt-get install -y jq ripgrep
+
+      - name: Validate Agent Metadata
+        run: bash .agents/validate.sh
+
+  rust-workspace-checks:
+    name: Rust Workspace Lint & Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Protoc
+        run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
+
+      - name: Set up Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - name: Cargo Cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin/
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            target/
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
+      - name: Cargo Format Check
+        run: cargo fmt --all -- --check
+
+      - name: Cargo Clippy
+        run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+
+      - name: Cargo Tests
+        run: cargo test --locked --workspace --all-targets --all-features
+
+  frontend-checks:
+    name: Frontend Checks & Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Frontend Type Checks
+        working-directory: frontend
+        run: npm run check
+
+      - name: Frontend Unit Tests
+        working-directory: frontend
+        run: npm test
+
+      - name: Frontend Production Build
+        working-directory: frontend
+        run: npm run build
+
+  e2e:
+    name: Native Rust End-to-End Acceptance
+    runs-on: ubuntu-latest
+    needs: [validate-agents, rust-workspace-checks, frontend-checks]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install System Dependencies
+        run: sudo apt-get update && sudo apt-get install -y protobuf-compiler jq netcat-openbsd
+
+      - name: Set up Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build Frontend Assets
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build Release Binary
+        run: cargo build --release -p toth-cli
+
+      - name: Run Native Rust E2E Acceptance Test
+        run: bash scripts/rust-e2e.sh

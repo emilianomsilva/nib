@@ -1,0 +1,42 @@
+{
+  "id": "11-deployment-observability",
+  "phase": 5,
+  "title": "Deliver Go/Rust deployment, observability, and cross-process safety",
+  "description": "Replace Rust-host Containerfile/API deployment assumptions with a multi-stage Go API image and a separate Rust ETL image. Compose runs ETL on 50051 and API on 8095, shares no writable database with ETL, and mounts a single API-owned data volume. MCP and CLI remain local processes and must not race an API writer. Add structured Go logging and Prometheus metrics for HTTP requests, ingest duration/outcome, ETL calls, enrichment outcomes, FTS duration, item count, and job queue depth; labels must avoid user data and high-cardinality IDs. Health distinguishes ready/degraded: database failure is not ready; ETL unavailable is degraded but explicit; enrichment availability is informational. Add graceful shutdown, request timeouts, compose healthchecks, configuration documentation, and CI jobs for Go tests/vet/gofmt plus Rust ETL tests.",
+  "dependencies": [
+    "08-go-http-api",
+    "09-go-mcp",
+    "10-go-cli"
+  ],
+  "domain": "operations",
+  "subagent": "codex",
+  "docs": [
+    ".agents/manifest.md",
+    "Containerfile.api",
+    "Containerfile.etl",
+    "compose.yaml"
+  ],
+  "contracts": [
+    "ports 8095 and 50051",
+    "single SQLite writer"
+  ],
+  "output_packages": [
+    "cmd/toth-api",
+    "deployment",
+    "ci"
+  ],
+  "output_files": [
+    "Containerfile.api",
+    "compose.yaml",
+    "internal/httpapi/metrics.go",
+    ".github/workflows/"
+  ],
+  "acceptance_criteria": [
+    "Compose smoke test verifies API health, ETL health, a local ingest request, and clean shutdown.",
+    "Metrics test verifies required metrics without document/identifier labels.",
+    "Two-writer integration test rejects the second writer safely.",
+    "CI runs Go and retained Rust checks with CARGO_BUILD_JOBS=3."
+  ],
+  "status": "done",
+  "attempts": 0
+}

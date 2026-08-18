@@ -1,0 +1,36 @@
+{
+  "id": "10-go-cli",
+  "phase": 4,
+  "title": "Build the Go CLI over application use cases",
+  "description": "Implement cmd/toth using a Go CLI framework or standard flag package. Preserve the product command surface: index, search, list, show, update, delete, import, export, cite, enrich, collection, tag, note, job, dedup, and status. Global options are --data-dir, --etl-addr, --json, and log controls; use the same config resolution as API/MCP. Each command maps flags to app DTOs, obtains the single-writer lock through app startup, and formats either stable JSON or human-readable tables. JSON mode must emit one valid machine-readable result to stdout and diagnostics to stderr. Destructive delete and dedup merge require --yes in noninteractive contexts. Progress displays are TTY-only and never appear in JSON mode. The CLI must work with a direct local ETL address and give a clear unavailable-service message.",
+  "dependencies": [
+    "05-go-app-pipeline",
+    "06-go-fts5",
+    "07-go-export"
+  ],
+  "domain": "cli",
+  "subagent": "codex",
+  "docs": [
+    ".agents/manifest.md",
+    "cmd/toth/"
+  ],
+  "contracts": [
+    "toth binary",
+    "CLI command and flag compatibility"
+  ],
+  "output_packages": [
+    "cmd/toth"
+  ],
+  "output_files": [
+    "cmd/toth/main.go",
+    "cmd/toth/commands.go"
+  ],
+  "acceptance_criteria": [
+    "Argument parsing tests cover all commands, defaults, validation, and destructive confirmations.",
+    "Golden tests lock JSON output for index/search/export/cite/status and prove stdout remains JSON-only.",
+    "Command tests use fake app/ETL interfaces and no live provider or ETL service.",
+    "All commands call application interfaces and execute no SQL."
+  ],
+  "status": "done",
+  "attempts": 0
+}

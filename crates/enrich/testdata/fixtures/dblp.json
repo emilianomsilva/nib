@@ -1,0 +1,16 @@
+{
+  "title": "MapReduce: Simplified Data Processing on Large Clusters.",
+  "authors": {
+    "author": [
+      { "text": "Jeffrey Dean" },
+      { "text": "Sanjay Ghemawat" }
+    ]
+  },
+  "year": "2004",
+  "venue": "OSDI",
+  "type": "Conference and Workshop Papers",
+  "doi": "10.1145/1327452.1327492",
+  "isbn": "1-58113-861-X",
+  "pages": "137-150",
+  "publisher": "USENIX Association"
+}

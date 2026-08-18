@@ -1,0 +1,41 @@
+{
+  "id": "12-migration-parity-cleanup",
+  "phase": 6,
+  "title": "Verify full Go-host parity and retire obsolete Rust application crates",
+  "description": "Record the completed migration rehearsal and parity cleanup. The approved result retains the Go host plus crates/etl and crates/proto, removes obsolete Rust application ownership, preserves the frozen ETL and metadata contracts, and keeps the legacy-reference recovery tag. Future agents must not repeat destructive cleanup or remove user databases and attachments; any further compatibility removal requires a separate approved task.",
+  "dependencies": [
+    "11-deployment-observability"
+  ],
+  "domain": "migration",
+  "subagent": "agy",
+  "docs": [
+    ".agents/manifest.md",
+    "Cargo.toml",
+    "AGENTS.md",
+    "README.md"
+  ],
+  "contracts": [
+    "toth.etl.v1",
+    "canonical metadata schema",
+    "user SQLite data"
+  ],
+  "output_packages": [
+    "workspace",
+    "go",
+    "deployment"
+  ],
+  "output_files": [
+    "Cargo.toml",
+    "AGENTS.md",
+    "README.md",
+    ".github/workflows/"
+  ],
+  "acceptance_criteria": [
+    "A migration fixture opens successfully in Go with all records and attachment hashes preserved.",
+    "Parity suite passes for FTS, exports, API, CLI, and MCP against approved fixtures.",
+    "cargo test for retained ETL/proto and go test ./.../go vet ./.../gofmt checks pass after cleanup.",
+    "Review confirms no obsolete Rust application crate is in Cargo workspace and no user data was deleted."
+  ],
+  "status": "done",
+  "attempts": 0
+}

@@ -1,0 +1,39 @@
+{
+  "id": "03-go-storage-migration",
+  "phase": 2,
+  "title": "Implement Go SQLite ownership, data-preserving migrations, attachments, jobs, and repository primitives",
+  "description": "Implement internal/storage as the sole SQLite opener and writer. It must enable foreign_keys, WAL, busy_timeout, transactional migrations, and a process lock adjacent to the database; all write methods run in explicit transactions. Read the existing Rust migrations and define ordered, checksum-tracked Go migrations that recognize the current database and preserve every existing row and primary key. Keep documents, metadata, attachments, revisions, chunks, library_items, collections, item_collections, tags, item_tags, notes, annotations, citation_edges, jobs, and duplicate_flags. Store canonical metadata JSON only after schema validation; use prepared statements throughout. Implement repository methods for document/revision/chunk insertion, item CRUD, collections/tags/notes/annotations/citations, attachment content-addressed storage by SHA-256, and job transition state machine pending→running→done|failed with bounded retries. Expose interfaces consumed by app, never raw *sql.DB. Include a migration fixture database built from the current Rust schema and prove no records or IDs are lost. Do not add FTS tables in this task.",
+  "dependencies": [
+    "00-schema-contract",
+    "02-go-bootstrap"
+  ],
+  "domain": "storage",
+  "subagent": "codex",
+  "docs": [
+    ".agents/manifest.md",
+    "internal/storage/migrations.go",
+    "internal/storage/repository.go",
+    "internal/storage/sqlite.go"
+  ],
+  "contracts": [
+    "existing SQLite data",
+    "canonical metadata schema"
+  ],
+  "output_packages": [
+    "internal/storage"
+  ],
+  "output_files": [
+    "internal/storage/migrations.go",
+    "internal/storage/repository.go",
+    "internal/storage/attachments.go",
+    "internal/storage/jobs.go"
+  ],
+  "acceptance_criteria": [
+    "Migration tests upgrade a representative current Rust database without loss of rows, IDs, metadata JSON, chunks, or relationships.",
+    "Repository tests cover rollback on failed multi-table writes and reject invalid metadata JSON.",
+    "A second process cannot acquire the writer lock; read/write errors are actionable.",
+    "Attachments are deduplicated by SHA-256 and stored atomically without exposing traversal paths."
+  ],
+  "status": "done",
+  "attempts": 0
+}

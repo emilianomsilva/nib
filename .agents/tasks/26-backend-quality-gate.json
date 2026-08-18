@@ -1,0 +1,24 @@
+{
+  "id": "26-backend-quality-gate",
+  "phase": 8,
+  "title": "Repair and pass the portable backend regression and E2E gate",
+  "description": "After tasks 21–25, make all mandatory Go/Rust backend checks genuinely green and repair scripts/mvp-e2e.sh so it works in both normal Git checkouts and VCS-less source snapshots. Remove brittle fixed ETL addresses, GNU-only assumptions, unguarded stale-PID shutdown, and unchecked waits. The script must prove only what it actually exercises and leave a clean, inspectable process state. Make agent dispatch/root resolution robust when Git metadata is unavailable or record a strict prerequisite clearly.",
+  "dependencies": ["25-adapter-contracts", "11-deployment-observability", "13-etl-extraction-quality", "14-export-csl-id", "15-cli-flag-ordering", "16-ingest-response-docs", "17-put-partial-update-regression", "18-etl-title-latin1-anomalies", "19-mcp-notification-id"],
+  "domain": "verification",
+  "subagent": "codex",
+  "docs": [".agents/manifest.md", ".agents/config.json", "docs/TESTING.md", "docs/VALIDATION.md", "docs/MVP_AUDIT.md", "scripts/mvp-e2e.sh", ".agents/dispatch-context.sh"],
+  "contracts": ["backend regression gate", "process lock behavior", "portable source snapshot workflow"],
+  "output_packages": ["repository-wide"],
+  "output_files": ["scripts/mvp-e2e.sh", ".agents/dispatch-context.sh", "docs/TESTING.md", ".github/workflows/ci.yml"],
+  "acceptance_criteria": [
+    "All required Go tests, race tests, vet, Rust tests, Clippy, and format checks pass without skipped known failures.",
+    "The E2E harness supports -buildvcs=false or an equivalent VCS-less path, configurable endpoints, portable base64/input generation, bounded waits, and idempotent shutdown.",
+    "E2E assertions cover only verified API/ETL/lock/CLI/import/enrichment/search/export/MCP behavior and report precise failures.",
+    "Agent dispatch/root resolution works from a valid Git checkout and a documented source snapshot fallback, or fails before dispatch with an actionable message.",
+    "A review records command output, diff review, and any unavailable environment check without calling it a pass."
+  ],
+  "status": "done",
+  "attempts": 1,
+  "completed_at": "2026-08-11T00:00:00Z",
+  "review_notes": ["See ../reviews/2026-08-11-mvp-release-gate.md; Go/Rust gates, VCS-less E2E, lock, shutdown, and CLI assertions pass."]
+}

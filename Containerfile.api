@@ -1,0 +1,29 @@
+FROM golang:1.26-bookworm AS builder
+
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+
+COPY . .
+RUN CGO_ENABLED=0 GOOS=linux go build -o /usr/local/bin/toth-api ./cmd/toth-api
+
+FROM debian:bookworm-slim
+
+RUN apt-get update \
+    && apt-get install --no-install-recommends --yes ca-certificates tzdata wget util-linux \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --gid 10001 toth \
+    && useradd --uid 10001 --gid 10001 --create-home --home-dir /home/toth toth
+
+COPY --from=builder /usr/local/bin/toth-api /usr/local/bin/toth-api
+COPY deploy/entrypoint-api.sh /usr/local/bin/entrypoint-api.sh
+
+WORKDIR /home/toth
+
+ENV TOTH_DATA_DIR=/data
+ENV TOTH_HTTP_PORT=8095
+ENV TOTH_ETL_ADDR=http://etl:50051
+
+EXPOSE 8095
+
+ENTRYPOINT ["/usr/local/bin/entrypoint-api.sh"]

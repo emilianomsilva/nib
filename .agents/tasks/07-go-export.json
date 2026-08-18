@@ -1,0 +1,37 @@
+{
+  "id": "07-go-export",
+  "phase": 3,
+  "title": "Port deterministic bibliographic exports and citations to Go",
+  "description": "Implement internal/export as a pure Go package with no filesystem, network, SQL, or app imports. It accepts schema-valid canonical metadata and renders BibTeX, RIS, CSL-JSON, and APA/MLA/Chicago citations. Preserve current DocumentType mappings, field choices, escaping, date behavior, and cite-key generation. Validate output-specific escaping: BibTeX special characters, RIS line safety, valid JSON/CSL 1.0.2 fields, and safe strings for citation styles. Define missing-data behavior explicitly: omit unavailable optional fields, do not emit literal null/empty placeholders, and derive a deterministic cite key from first author/year/title only when none is supplied. Add golden fixtures from existing Rust exporter behavior covering all twelve types, multiple creators, corporate creators, absent optionals, webpage access dates, book chapters, conference papers, preprints, and escaping.",
+  "dependencies": [
+    "00-schema-contract",
+    "02-go-bootstrap"
+  ],
+  "domain": "export",
+  "subagent": "codex",
+  "docs": [
+    ".agents/manifest.md",
+    "internal/export/"
+  ],
+  "contracts": [
+    "canonical metadata schema",
+    "export output compatibility"
+  ],
+  "output_packages": [
+    "internal/export"
+  ],
+  "output_files": [
+    "internal/export/bibtex.go",
+    "internal/export/ris.go",
+    "internal/export/csljson.go",
+    "internal/export/cite.go"
+  ],
+  "acceptance_criteria": [
+    "Golden tests cover every document type and match approved legacy fixtures exactly where behavior is defined.",
+    "CSL output is valid JSON and validates against a checked-in CSL fixture subset.",
+    "Renderers are deterministic and do not panic on schema-valid sparse metadata.",
+    "The package has no imports of storage, app, provider, or adapter code."
+  ],
+  "status": "done",
+  "attempts": 1
+}

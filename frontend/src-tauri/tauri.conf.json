@@ -1,0 +1,71 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Toth",
+  "version": "0.1.0",
+  "identifier": "com.toth.reference-manager",
+  "mainBinaryName": "toth-desktop",
+  "build": {
+    "beforeBuildCommand": "npm run build && node ../scripts/desktop-stage.mjs",
+    "beforeBundleCommand": "node ../scripts/desktop-stage.mjs",
+    "devUrl": "http://127.0.0.1:4173",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Toth — Reference System",
+        "width": 1440,
+        "height": 940,
+        "minWidth": 1024,
+        "minHeight": 680,
+        "resizable": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self' tauri: asset: http://127.0.0.1:8095; connect-src 'self' tauri: asset: http://127.0.0.1:8095 data: blob:; img-src 'self' tauri: asset: http://127.0.0.1:8095 data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src 'self' blob:; frame-src 'self' tauri: asset: http://127.0.0.1:8095 blob: data:; font-src 'self' data:;"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "category": "Education",
+    "copyright": "Copyright 2026 Toth contributors",
+    "homepage": "https://github.com/toth-rs/toth",
+    "license": "AGPL-3.0-or-later",
+      "shortDescription": "Local-first academic reference manager",
+      "longDescription": "Toth is a local-first academic reference manager with deterministic document extraction, SQLite/FTS5 search, a native Rust API, CLI, and stdio MCP server.",
+      "icon": [
+      "icons/32x32.png",
+      "icons/64x64.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+      ],
+    "resources": {
+      "../../target/desktop/stage/runtime/": "runtime/",
+      "../../docs/THIRD_PARTY_LICENSES.md": "THIRD_PARTY_LICENSES.md"
+    },
+    "targets": "all",
+    "linux": {
+      "deb": {
+        "section": "misc",
+        "files": {
+          "/usr/bin/toth": "../../packaging/toth-cli-wrapper.sh",
+          "/usr/bin/toth-mcp": "../../packaging/toth-mcp-wrapper.sh",
+          "/usr/share/doc/toth/THIRD_PARTY_LICENSES.md": "../../docs/THIRD_PARTY_LICENSES.md"
+        }
+      }
+    },
+    "macOS": {
+      "minimumSystemVersion": "10.15"
+    },
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper",
+        "silent": true
+      }
+    }
+  }
+}

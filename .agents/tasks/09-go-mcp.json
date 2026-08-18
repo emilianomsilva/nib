@@ -1,0 +1,39 @@
+{
+  "id": "09-go-mcp",
+  "phase": 4,
+  "title": "Build the Go MCP stdio server as a thin JSON-RPC adapter",
+  "description": "Implement internal/mcp and cmd/toth-mcp using stdin/stdout only. Support initialize, initialized, tools/list, and tools/call using the target MCP protocol version selected from the official Go SDK at implementation time. Define tool schemas and handlers for ingest, search, item CRUD, import/export/cite, enrichment, collections, tags, notes, annotations, jobs, dedup, and status; preserve existing released tool names and required argument names, with aliases only as additive compatibility. Convert app DTOs to structured MCP content and return actionable tool errors without leaking internals. Send protocol messages exclusively to stdout; logs and diagnostics go to stderr. Respect cancellation, request IDs, writer locking, and input-size limits. Do not run a second pipeline or access SQLite directly.",
+  "dependencies": [
+    "05-go-app-pipeline",
+    "06-go-fts5",
+    "07-go-export"
+  ],
+  "domain": "mcp",
+  "subagent": "codex",
+  "docs": [
+    ".agents/manifest.md",
+    "internal/mcp/",
+    "cmd/toth-mcp/"
+  ],
+  "contracts": [
+    "MCP stdio",
+    "released MCP tool names"
+  ],
+  "output_packages": [
+    "cmd/toth-mcp",
+    "internal/mcp"
+  ],
+  "output_files": [
+    "cmd/toth-mcp/main.go",
+    "internal/mcp/server.go",
+    "internal/mcp/tools.go"
+  ],
+  "acceptance_criteria": [
+    "Transcript tests cover initialize, tools/list, one success, validation error, not-found error, and cancellation.",
+    "tools/list schemas match documented required arguments and all tool names are stable.",
+    "A stdout capture test proves logs never contaminate JSON-RPC output.",
+    "Handlers call app interfaces only and do not import storage or etlclient."
+  ],
+  "status": "done",
+  "attempts": 0
+}

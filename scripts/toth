@@ -1,0 +1,145 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+# Small, non-destructive launcher for the production Compose stack.
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+UI_PORT="${TOTH_UI_PORT:-8080}"
+HEALTH_URL="http://127.0.0.1:${UI_PORT}/api/health"
+
+usage() {
+    cat <<'EOF'
+Usage: ./scripts/toth <command> [options]
+
+Commands:
+  up [--no-build]  Build (by default), start, and wait for the full stack.
+  down             Stop services while preserving the Toth data volume.
+  status           Show Compose service status.
+  logs [args...]   Show service logs; pass Compose logs options and service names.
+  open             Open the local browser UI.
+  reset --yes      Stop services and permanently remove the Toth data volume.
+
+Environment:
+  TOTH_UI_PORT     Loopback UI port (default: 8080).
+
+Examples:
+  ./scripts/toth up
+  TOTH_UI_PORT=18080 ./scripts/toth up
+  ./scripts/toth logs -f api
+  ./scripts/toth reset --yes
+EOF
+}
+
+if ! [[ "${UI_PORT}" =~ ^[0-9]+$ ]] || (( 10#${UI_PORT} < 1 || 10#${UI_PORT} > 65535 )); then
+    echo "ERROR: TOTH_UI_PORT must be between 1 and 65535; got ${UI_PORT}" >&2
+    exit 2
+fi
+export TOTH_UI_PORT="${UI_PORT}"
+
+COMMAND="${1:-}"
+if [[ -z "${COMMAND}" || "${COMMAND}" == "--help" || "${COMMAND}" == "-h" || "${COMMAND}" == "help" ]]; then
+    usage
+    exit 0
+fi
+shift
+
+COMPOSE=()
+if command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; then
+    COMPOSE=(docker compose)
+elif command -v podman-compose >/dev/null 2>&1; then
+    COMPOSE=(podman-compose)
+elif command -v podman >/dev/null 2>&1 && podman compose version >/dev/null 2>&1; then
+    COMPOSE=(podman compose)
+else
+    echo "ERROR: Docker Compose or Podman Compose is required." >&2
+    exit 1
+fi
+
+wait_for_ready() {
+    local body deadline
+    deadline=$((SECONDS + 90))
+    while (( SECONDS < deadline )); do
+        body="$(curl --silent --show-error --max-time 2 "${HEALTH_URL}" 2>/dev/null || true)"
+        if [[ "${body}" =~ \"status\"[[:space:]]*:[[:space:]]*\"ready\" ]]; then
+            return 0
+        fi
+        sleep 1
+    done
+    return 1
+}
+
+cd "${ROOT_DIR}"
+
+case "${COMMAND}" in
+    up)
+        BUILD_ARGS=(--build)
+        if [[ "${1:-}" == "--no-build" ]]; then
+            BUILD_ARGS=()
+            shift
+        fi
+        if [[ "$#" -ne 0 ]]; then
+            echo "ERROR: unknown option for up: $1" >&2
+            usage >&2
+            exit 2
+        fi
+        if ! command -v curl >/dev/null 2>&1; then
+            echo "ERROR: curl is required to verify readiness." >&2
+            exit 1
+        fi
+
+        echo "Starting Toth with ${COMPOSE[*]}..."
+        "${COMPOSE[@]}" up -d "${BUILD_ARGS[@]}"
+        echo "Waiting for the UI and same-origin API at ${HEALTH_URL}..."
+        if ! wait_for_ready; then
+            echo "ERROR: Toth did not become ready within 90 seconds." >&2
+            "${COMPOSE[@]}" ps >&2 || true
+            "${COMPOSE[@]}" logs --tail=100 >&2 || true
+            exit 1
+        fi
+        echo "Toth is ready at http://127.0.0.1:${UI_PORT}"
+        ;;
+    down)
+        if [[ "$#" -ne 0 ]]; then
+            echo "ERROR: down does not accept options." >&2
+            exit 2
+        fi
+        "${COMPOSE[@]}" down --remove-orphans
+        ;;
+    status)
+        if [[ "$#" -ne 0 ]]; then
+            echo "ERROR: status does not accept options." >&2
+            exit 2
+        fi
+        "${COMPOSE[@]}" ps
+        ;;
+    logs)
+        "${COMPOSE[@]}" logs --tail=100 "$@"
+        ;;
+    open)
+        if [[ "$#" -ne 0 ]]; then
+            echo "ERROR: open does not accept options." >&2
+            exit 2
+        fi
+        if command -v xdg-open >/dev/null 2>&1; then
+            xdg-open "http://127.0.0.1:${UI_PORT}"
+        elif command -v gio >/dev/null 2>&1; then
+            gio open "http://127.0.0.1:${UI_PORT}"
+        else
+            echo "Open http://127.0.0.1:${UI_PORT} in a browser." >&2
+            exit 1
+        fi
+        ;;
+    reset)
+        if [[ "$#" -ne 1 || "$1" != "--yes" ]]; then
+            echo "ERROR: reset permanently deletes the Toth data volume; rerun with: ./scripts/toth reset --yes" >&2
+            exit 2
+        fi
+        "${COMPOSE[@]}" down -v --remove-orphans
+        ;;
+    *)
+        echo "ERROR: unknown command: ${COMMAND}" >&2
+        usage >&2
+        exit 2
+        ;;
+esac

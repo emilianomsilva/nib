@@ -1,0 +1,41 @@
+{
+  "id": "18-etl-title-latin1-anomalies",
+  "phase": 6,
+  "title": "Finish ETL extraction quality: running-head titles, latin-1 authors, XMP journal pollution",
+  "description": "Complete the ETL extraction-quality work (task 13 was partial). Three confirmed defects at the crates/etl boundary, plus two anomalies, all reproduced with the toth-etl CLI on real PDFs in bib/. Defect 1: Amankwah 2010 title is '*Int. J. Environment and Pollution, Vol. x, No. x, xxxx*' — a running head accepted by the extract_title heuristic (uppercase ratio passes). The real title 'The application of direct smelting of gold concentrates...' appears later in the text. Fix: reject running-head patterns (lines containing 'Vol. x', 'No. x', 'xxxx', 'Int. J.', journal-name-like patterns with placeholder values) in is_usable_title/title_from_text, and prefer a title candidate that appears near the top of the document body over a running head. Defect 2: Alelvan 2022 authors are latin-1 mojibake: PDF Info /Author is latin-1 ('Jos\\xe9 Wilson...') and decode_pdf_string falls back to from_utf8_lossy producing U+FFFD. Fix: extend decode_pdf_string to detect latin-1 (bytes >= 0x80 that are invalid UTF-8 but valid latin-1, e.g. 0xE9) and decode as latin-1 (ISO-8859-1) before the lossy fallback. pdfinfo decodes it correctly as 'José Wilson dos Santos Ferreira, Michéle Dal Toé Casagrande'. Defect 3: Alfonso-2021 journal field is polluted with the author list ('Pura Alfonso, Elsa Ccolqque, ...') — appears to come from XMP metadata mis-mapped to journal. Fix: trace where journal is set from XMP (extract_xmp / extract_xmp_packet in crates/etl/src/metadata.rs) and only accept journal values that are not comma-separated name lists (reject if value contains 3+ comma-separated tokens that look like person names, or if it equals the authors string). Anomalies to also address if cheap: (a) Suriname title 'United Nations Industrial Development Organization' — institution heading wins over the real title 'Artisanal Gold Mining Activities in Suriname' which appears later; consider preferring the longest Title-Case line near the top or a line containing 'Activities in'; (b) Amankwah author 'sagunthaladevi' from PDF Info — acceptable to leave if not cheaply fixable. Do NOT add new Cargo dependencies (offline/locked). Do NOT change public contracts (ExtractedDocument, ExtractOptions, EtlError) or etl.proto. Add unit tests for each fix (running-head rejection, latin-1 decode, journal pollution rejection) and extend the fixture tests in crates/etl/tests/etl.rs if the existing fixtures cover these PDFs (Amankwah and Alelvan PDFs may be added as fixtures if under ~1.5MB total; otherwise synthetic unit tests are mandatory).",
+  "dependencies": [
+    "13-etl-extraction-quality"
+  ],
+  "domain": "etl",
+  "subagent": "opencode",
+  "docs": [
+    ".agents/manifest.md",
+    "crates/etl/src/metadata.rs",
+    "crates/etl/tests/etl.rs",
+    "bib/"
+  ],
+  "contracts": [
+    "ExtractedDocument",
+    "ExtractOptions",
+    "EtlError",
+    "toth.etl.v1",
+    "canonical metadata schema"
+  ],
+  "output_packages": [
+    "crates/etl"
+  ],
+  "output_files": [
+    "crates/etl/src/metadata.rs",
+    "crates/etl/tests/etl.rs",
+    "crates/etl/testdata/"
+  ],
+  "acceptance_criteria": [
+    "toth-etl CLI on Amankwah 2010 produces the real title (contains 'direct smelting').",
+    "toth-etl CLI on Alelvan 2022 produces authors with 'José'/'Michéle' (no U+FFFD).",
+    "toth-etl CLI on Alfonso 2021 has journal NOT equal to the author list.",
+    "cargo test --offline --locked -p toth-etl -p toth-proto --all-targets --all-features, clippy -D warnings, fmt --check pass.",
+    "No new dependencies; no public contract changes."
+  ],
+  "status": "done",
+  "attempts": 0
+}

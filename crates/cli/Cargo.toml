@@ -1,0 +1,29 @@
+[package]
+name = "toth-cli"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+license = "AGPL-3.0-or-later"
+description = "Pure Rust high-performance CLI for Toth reference manager"
+readme = "README.md"
+
+[[bin]]
+name = "toth"
+path = "src/main.rs"
+
+[dependencies]
+toth-app = { path = "../app" }
+toth-httpapi = { path = "../httpapi" }
+toth-mcp = { path = "../mcp" }
+toth-etl = { path = "../etl" }
+clap = { version = "4", features = ["derive", "cargo", "env"] }
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+dirs = "6.0"
+indicatif = "0.17"
+tracing = "0.1"
+tracing-subscriber = "0.3"
+
+[lints.rust]
+warnings = "deny"

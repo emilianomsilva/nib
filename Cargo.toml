@@ -1,0 +1,22 @@
+[workspace]
+members = [
+    "crates/etl",
+    "crates/proto",
+    "crates/codec",
+    "crates/enrich",
+    "crates/storage",
+    "crates/app",
+    "crates/cli",
+    "crates/httpapi",
+    "crates/mcp",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+authors = ["Toth contributors"]
+license = "AGPL-3.0-or-later"
+
+[workspace.lints.rust]
+warnings = "deny"

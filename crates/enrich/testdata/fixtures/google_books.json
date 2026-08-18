@@ -1,0 +1,21 @@
+{
+  "items": [
+    {
+      "volumeInfo": {
+        "title": "Designing Data-Intensive Applications",
+        "subtitle": "The Big Ideas Behind Reliable, Scalable, and Maintainable Systems",
+        "authors": ["Martin Kleppmann"],
+        "publisher": "O'Reilly Media",
+        "publishedDate": "2017-03-16",
+        "pageCount": 616,
+        "language": "en",
+        "categories": ["Computers / Data Processing"],
+        "description": "Data is at the center of many challenges in system design today.",
+        "industryIdentifiers": [
+          { "type": "ISBN_13", "identifier": "9781449373320" },
+          { "type": "ISBN_10", "identifier": "1449373321" }
+        ]
+      }
+    }
+  ]
+}

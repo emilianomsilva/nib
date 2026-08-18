@@ -1,0 +1,24 @@
+{
+  "id": "29-durable-job-execution",
+  "phase": 8,
+  "title": "Execute durable jobs and make retry/reconciliation truthful",
+  "description": "Add a bounded job worker/recovery supervisor owned only by the process that holds Toth's writer lock. Define durable payload schemas and registered handlers for every retryable kind, lease/heartbeat/timeout/restart behavior, idempotency, and terminal failures. Make index repair actually execute, and make retry either enqueue and execute valid work or return an explicit unsupported/nonretryable result. Do not invent a second SQLite writer or a browser-side job state machine.",
+  "dependencies": ["28-trusted-etl-transfer", "23-atomic-persistence-jobs"],
+  "domain": "jobs",
+  "subagent": "codex",
+  "docs": [".agents/manifest.md", "docs/MVP_AUDIT.md", "docs/CONTRACTS.md", "internal/app/jobs.go", "internal/app/indexing.go", "internal/storage/jobs.go", "cmd/toth-api/main.go"],
+  "contracts": ["job states", "retry route", "single-writer process lock", "derived-index repair semantics"],
+  "output_packages": ["internal/app", "internal/storage", "cmd/toth-api", "internal/httpapi", "internal/mcp", "cmd/toth"],
+  "output_files": ["internal/app/jobs.go", "internal/app/indexing.go", "internal/storage/jobs.go", "cmd/toth-api/main.go", "internal/httpapi/router.go", "internal/mcp/tools.go", "cmd/toth/commands.go", "frontend/src/api/resources/jobs.ts"],
+  "acceptance_criteria": [
+    "Queued index-repair work is claimed, executed, completed/failed, and recoverable after process restart by the lock-owning host only.",
+    "Retry validates an exact job kind/payload and either runs a registered durable handler or returns a stable nonretryable error; it never leaves a job spuriously running.",
+    "Leases, duplicate delivery, cancellation, retries, stale running jobs, and restart recovery have deterministic tests.",
+    "Job status APIs/UI expose truthful queued/running/completed/failed semantics without fabricated transitions.",
+    "No second process can run the worker against the same installation."
+  ],
+  "status": "done",
+  "attempts": 1,
+  "completed_at": "2026-08-11T00:00:00Z",
+  "review_notes": ["See ../reviews/2026-08-11-mvp-release-gate.md; durable handlers, exact retries, leases, stale recovery, restart, and UI polling tests pass."]
+}

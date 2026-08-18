@@ -1,0 +1,31 @@
+{
+  "id": "17-put-partial-update-regression",
+  "phase": 6,
+  "title": "Fix PUT /items/{id} partial update rejecting bodies without title",
+  "description": "Regression found in real-use testing: PUT /items/{id} with a partial body (e.g. {\"year\":2023}) returns 400 'item title cannot be empty' because the title validation in internal/httpapi/router.go runs BEFORE the merge-with-existing logic. The merge code (raw-body key-presence check) is dead for partial bodies. Fix: only require a non-empty title when the raw body actually contains the 'title' key; otherwise validate the merged result (existing title is always non-empty). Keep full-body PUT behavior unchanged (title still required when present). Add regression tests: PUT {\"year\":2023} succeeds and preserves all other fields; PUT {\"title\":\"\"} still 400s; PUT {\"title\":\"New\"} works.",
+  "dependencies": ["08-go-http-api"],
+  "domain": "api",
+  "subagent": "opencode",
+  "docs": [
+    ".agents/manifest.md",
+    "internal/httpapi/router.go",
+    "internal/httpapi/router_test.go"
+  ],
+  "contracts": [
+    "HTTP route paths"
+  ],
+  "output_packages": [
+    "internal/httpapi"
+  ],
+  "output_files": [
+    "internal/httpapi/router.go",
+    "internal/httpapi/router_test.go"
+  ],
+  "acceptance_criteria": [
+    "PUT with partial body (no title key) succeeds and preserves omitted fields.",
+    "PUT with empty title still returns 400 INVALID_INPUT.",
+    "go test ./internal/httpapi, go vet ./..., gofmt clean."
+  ],
+  "status": "done",
+  "attempts": 0
+}

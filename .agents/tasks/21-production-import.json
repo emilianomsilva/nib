@@ -1,0 +1,24 @@
+{
+  "id": "21-production-import",
+  "phase": 7,
+  "title": "Make import parsing production-safe and move it behind the application boundary",
+  "description": "Move BibTeX/BibLaTeX, RIS, and CSL-JSON parsing into the documented pure codec boundary owned by internal/export (retire or reduce internal/importer to a compatibility facade). HTTP and CLI must call one typed internal/app import operation, not Parse directly. Normalize identifiers, creators, dates, types, collections, and optional fields into canonical metadata. Process records independently: valid records commit atomically, invalid records return structured record-level diagnostics, and no parser may silently substitute raw input as a title. Support common BibTeX nesting/escaping/macros, RIS continuation lines/tags, and CSL-JSON collection data with bounded input handling.",
+  "dependencies": ["20-app-boundary"],
+  "domain": "import",
+  "subagent": "codex",
+  "docs": [".agents/manifest.md", "docs/MVP_AUDIT.md", "internal/export", "internal/importer", "internal/app", "schemas/canonical-metadata-v1.schema.json"],
+  "contracts": ["canonical metadata schema", "HTTP import route", "CLI import command", "existing import result fields"],
+  "output_packages": ["internal/export", "internal/importer", "internal/app", "internal/httpapi", "cmd/toth"],
+  "output_files": ["internal/export", "internal/importer", "internal/app/operations.go", "internal/app/service.go", "internal/httpapi/router.go", "cmd/toth/commands.go"],
+  "acceptance_criteria": [
+    "HTTP and CLI import use the same typed application operation and neither adapter invokes a parser directly.",
+    "BibTeX/BibLaTeX, RIS, and CSL-JSON fixtures cover valid records, continuations, escaping/macros, identifiers, collections, malformed records, and bounded input errors.",
+    "Each valid record persists atomically; each invalid record returns a stable structured diagnostic and creates no partial rows.",
+    "Imports never use raw input truncation or an arbitrary fallback as a metadata title.",
+    "Focused parser/application/adapter tests and the repaired relevant Go suite pass without network calls."
+  ],
+  "status": "done",
+  "attempts": 1,
+  "completed_at": "2026-08-11T00:00:00Z",
+  "review_notes": ["See ../reviews/2026-08-11-mvp-release-gate.md; parser boundary, bounded codecs, diagnostics, and adapter tests pass."]
+}

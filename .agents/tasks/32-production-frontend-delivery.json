@@ -1,0 +1,24 @@
+{
+  "id": "32-production-frontend-delivery",
+  "phase": 8,
+  "title": "Ship a production static UI topology with Compose",
+  "description": "Add a reproducible production frontend artifact and same-origin serving topology. Compose must run the built UI without Node/Vite development mode, route /api to the Go API safely, publish only the intended loopback UI/API entry point, and retain durable data/health/lock behavior. Document local development separately from production operation and keep CORS minimal.",
+  "dependencies": ["31-frontend-live-contract", "28-trusted-etl-transfer"],
+  "domain": "deployment",
+  "subagent": "codex",
+  "docs": ["docs/MVP_AUDIT.md", "docs/FRONTEND.md", "docs/ARCHITECTURE.md", "compose.yaml", "scripts/compose-smoke.sh"],
+  "contracts": ["same-origin API path", "HTTP route paths", "container health policy", "loopback exposure policy"],
+  "output_packages": ["deployment", "frontend", "scripts"],
+  "output_files": ["Containerfile.ui", "compose.yaml", ".dockerignore", "scripts/compose-smoke.sh", "README.md", "docs/FRONTEND.md", "docs/ARCHITECTURE.md"],
+  "acceptance_criteria": [
+    "A clean container build produces immutable UI assets and serves them without npm, Vite dev mode, or an external CDN at runtime.",
+    "The browser reaches the UI and same-origin /api through Compose; ETL remains private and the default public bind is loopback.",
+    "Health checks, API proxy errors, SPA deep-link behavior, cache policy, and graceful shutdown are tested.",
+    "Compose smoke exercises the static UI entry point plus real multipart/attachment workflow and persistence.",
+    "Development instructions and operator instructions clearly distinguish Vite from the production topology."
+  ],
+  "status": "done",
+  "attempts": 1,
+  "completed_at": "2026-08-11T00:00:00Z",
+  "review_notes": ["See ../reviews/2026-08-11-mvp-release-gate.md; immutable nginx UI image, same-origin proxy, health checks, browser, restart, and Compose smoke pass."]
+}
