@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "title": "Attention Is All You Need",
+  "authors": [
+    "Ashish Vaswani",
+    "Noam Shazeer",
+    "Niki Parmar",
+    "Jakob Uszkoreit"
+  ],
+  "journal": "Advances in Neural Information Processing Systems",
+  "year": 2017,
+  "doi": "10.5555/3295222.3295349",
+  "abstract_text": "The dominant sequence transduction models are based on complex recurrent or convolutional neural networks...",
+  "topics": [
+    "transformer",
+    "attention",
+    "deep learning"
+  ],
+  "oa_pdf_url": "https://arxiv.org/pdf/1706.03762.pdf",
+  "source_type": "conference-paper",
+  "source_type_raw": "conference-paper",
+  "is_retracted": false,
+  "volume": "30",
+  "issue": null,
+  "pages": "5998-6008",
+  "publisher": "Curran Associates, Inc.",
+  "issn": null,
+  "isbn": null,
+  "url": "https://papers.nips.cc/paper/7181-attention-is-all-you-need",
+  "editors": [
+    "I. Guyon",
+    "U. Von Luxburg"
+  ],
+  "cited_by_count": 100000,
+  "language": "en",
+  "date": "2017-12-04",
+  "pmid": null,
+  "pmcid": null,
+  "arxiv_id": "1706.03762",
+  "conference_name": "NIPS 2017",
+  "series": "NeurIPS",
+  "place": "Long Beach, CA, USA",
+  "journal_abbreviation": null,
+  "number_of_pages": 11,
+  "short_title": "Attention",
+  "rights": "CC-BY-4.0",
+  "container_title": "Advances in Neural Information Processing Systems 30",
+  "book_title": null,
+  "edition": "1st",
+  "chapter_number": null,
+  "institution": "Google Brain",
+  "report_number": "REP-2017-01",
+  "conference_date": "2017-12-04",
+  "site_title": null,
+  "access_date": "2024-01-01",
+  "creators": [
+    {
+      "name": "Ashish Vaswani",
+      "role": "author"
+    },
+    {
+      "name": "I. Guyon",
+      "role": "editor"
+    },
+    {
+      "name": "John Doe",
+      "role": "translator"
+    },
+    {
+      "name": "Jane Smith",
+      "role": "compiler"
+    },
+    {
+      "name": "Google Research",
+      "role": "corporate"
+    }
+  ],
+  "identifiers": [
+    {
+      "kind": "doi",
+      "value": "10.5555/3295222.3295349"
+    },
+    {
+      "kind": "arxiv",
+      "value": "1706.03762"
+    },
+    {
+      "kind": "isbn",
+      "value": "9781510860964"
+    },
+    {
+      "kind": "issn",
+      "value": "1049-5258"
+    },
+    {
+      "kind": "pmid",
+      "value": "12345678"
+    },
+    {
+      "kind": "pmcid",
+      "value": "PMC1234567"
+    }
+  ],
+  "provenance": {
+    "title": {
+      "source": "etl",
+      "field": "pdf_info_dict"
+    },
+    "doi": {
+      "source": "openalex",
+      "field": "doi"
+    }
+  },
+  "type_specific": {
+    "conference_name": "NIPS 2017",
+    "place": "Long Beach, CA, USA",
+    "custom_metric": 42
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "name": "book",
+  "metadata": {
+    "schema_version": 1,
+    "title": "Test Document for book",
+    "authors": [
+      "Alice Smith",
+      "Bob Jones"
+    ],
+    "journal": "Journal of Science & Technology",
+    "year": 2023,
+    "doi": "10.1000/test.123",
+    "abstract_text": "This is a test abstract with % & # special characters.",
+    "topics": [
+      "Computer Science",
+      "Testing"
+    ],
+    "oa_pdf_url": "https://example.org/paper.pdf",
+    "source_type": "book",
+    "source_type_raw": null,
+    "is_retracted": false,
+    "volume": "12",
+    "issue": "4",
+    "pages": "100-115",
+    "publisher": "Academic Publisher Inc.",
+    "issn": "1234-5678",
+    "isbn": "978-3-16-148410-0",
+    "url": "https://example.org/paper",
+    "editors": [
+      "Ed Editor"
+    ],
+    "cited_by_count": 42,
+    "language": "en",
+    "date": "2023-05-15",
+    "pmid": "12345678",
+    "pmcid": "PMC1234567",
+    "arxiv_id": "2305.12345",
+    "conference_name": "International Conference on Computing",
+    "series": "Lecture Notes in Computer Science",
+    "place": "New York, NY",
+    "journal_abbreviation": "J. Sci. Tech.",
+    "number_of_pages": 16,
+    "short_title": "Test Title",
+    "rights": "CC-BY-4.0",
+    "container_title": null,
+    "book_title": "Book of Chapters",
+    "edition": "2nd",
+    "chapter_number": "5",
+    "institution": "State University",
+    "report_number": "TR-2023-01",
+    "conference_date": "2023-05-10",
+    "site_title": "Example Web Portal",
+    "access_date": "2023-06-01",
+    "creators": [
+      {
+        "name": "Alice Smith",
+        "role": "author"
+      },
+      {
+        "name": "Bob Jones",
+        "role": "author"
+      },
+      {
+        "name": "Ed Editor",
+        "role": "editor"
+      }
+    ],
+    "identifiers": [
+      {
+        "kind": "doi",
+        "value": "10.1000/test.123"
+      },
+      {
+        "kind": "isbn",
+        "value": "978-3-16-148410-0"
+      },
+      {
+        "kind": "issn",
+        "value": "1234-5678"
+      }
+    ],
+    "provenance": {},
+    "type_specific": {}
+  },
+  "cite_key": null,
+  "expected_bibtex": "@book{Smith2023,\n  title = {Test Document for book},\n  author = {Alice Smith and Bob Jones},\n  editor = {Ed Editor},\n  journal = {Journal of Science \\& Technology},\n  year = {2023},\n  volume = {12},\n  number = {4},\n  pages = {100-115},\n  publisher = {Academic Publisher Inc.},\n  institution = {State University},\n  doi = {10.1000/test.123},\n  isbn = {978-3-16-148410-0},\n  issn = {1234-5678},\n  url = {https://example.org/paper},\n  abstract = {This is a test abstract with \\% \\& \\# special characters.},\n  nib_type = {book},\n}",
+  "expected_ris": "TY  - BOOK\nM3  - book\nAU  - Alice Smith\nAU  - Bob Jones\nTI  - Test Document for book\nJO  - Journal of Science & Technology\nVL  - 12\nIS  - 4\nSP  - 100\nEP  - 115\nPY  - 2023///\nDO  - 10.1000/test.123\nSN  - 978-3-16-148410-0\nPB  - Academic Publisher Inc.\nUR  - https://example.org/paper\nAB  - This is a test abstract with % & # special characters.\nKW  - Computer Science\nKW  - Testing\nER  - \n",
+  "expected_csl_json": {
+    "DOI": "10.1000/test.123",
+    "ISBN": "978-3-16-148410-0",
+    "ISSN": "1234-5678",
+    "URL": "https://example.org/paper",
+    "abstract": "This is a test abstract with % & # special characters.",
+    "author": [
+      {
+        "family": "Smith",
+        "given": "Alice"
+      },
+      {
+        "family": "Jones",
+        "given": "Bob"
+      }
+    ],
+    "container-title": "Journal of Science & Technology",
+    "editor": [
+      {
+        "family": "Editor",
+        "given": "Ed"
+      }
+    ],
+    "id": "10.1000/test.123",
+    "issue": "4",
+    "issued": {
+      "date-parts": [
+        [
+          2023
+        ]
+      ]
+    },
+    "nib_type": "book",
+    "page": "100-115",
+    "publisher": "Academic Publisher Inc.",
+    "title": "Test Document for book",
+    "type": "book",
+    "volume": "12"
+  },
+  "expected_apa": "Smith, A., & Jones, B. (2023). Test Document for book. Journal of Science & Technology, 12(4), 100-115. https://doi.org/10.1000/test.123",
+  "expected_mla": "Smith, Alice, and Bob Jones. \"Test Document for book.\" Journal of Science & Technology, Academic Publisher Inc., vol. 12, no. 4, 2023, pp. 100-115, https://doi.org/10.1000/test.123.",
+  "expected_chicago": "Smith, Alice, and Bob Jones. \"Test Document for book.\" Journal of Science & Technology 12, no. 4 (2023): 100-115. https://doi.org/10.1000/test.123."
+}

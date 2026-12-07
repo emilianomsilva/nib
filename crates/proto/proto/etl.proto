@@ -1,0 +1,102 @@
+syntax = "proto3";
+
+package nib.etl.v1;
+
+service EtlService {
+  rpc Extract (ExtractRequest) returns (ExtractResponse);
+  rpc Analyze (AnalyzeRequest) returns (AnalyzeResponse);
+  rpc Chunk (ChunkRequest) returns (ChunkResponse);
+  rpc Health (HealthRequest) returns (HealthResponse);
+}
+
+message HealthRequest {}
+message HealthResponse { string status = 1; uint32 schema_version = 2; }
+
+message ExtractRequest {
+  oneof source {
+    string path = 1;
+    bytes content = 4;
+  }
+  ExtractOptions options = 2;
+  string name = 5;
+}
+
+message ExtractOptions {
+  uint64 max_chunk_chars = 1;
+  uint64 max_input_bytes = 2;
+  uint64 max_chunks = 3;
+  uint64 max_archive_entries = 4;
+  uint64 max_archive_bytes = 5;
+}
+
+message ExtractResponse {
+  uint32 schema_version = 1;
+  string extractor_version = 2;
+  string sha256 = 3;
+  string format = 4;
+  uint64 byte_len = 5;
+  string metadata_json = 6;
+  repeated SectionSummary sections = 7;
+  repeated Chunk chunks = 8;
+  repeated Warning warnings = 9;
+}
+
+// Analyze extracts canonical metadata and warnings without creating chunks.
+// This is additive; Extract remains the compatibility full-pipeline call.
+message AnalyzeRequest {
+  oneof source {
+    string path = 1;
+    bytes content = 4;
+  }
+  ExtractOptions options = 2;
+  string name = 5;
+}
+
+message AnalyzeResponse {
+  uint32 schema_version = 1;
+  string extractor_version = 2;
+  string sha256 = 3;
+  string format = 4;
+  uint64 byte_len = 5;
+  string metadata_json = 6;
+  repeated Warning warnings = 7;
+}
+
+// Chunk parses the source and returns only section-aware chunks. The caller
+// supplies the same source after metadata enrichment has been persisted.
+message ChunkRequest {
+  oneof source {
+    string path = 1;
+    bytes content = 4;
+  }
+  ExtractOptions options = 2;
+  string name = 5;
+}
+
+message ChunkResponse {
+  uint32 schema_version = 1;
+  string extractor_version = 2;
+  string sha256 = 3;
+  string format = 4;
+  uint64 byte_len = 5;
+  repeated SectionSummary sections = 6;
+  repeated Chunk chunks = 7;
+  repeated Warning warnings = 8;
+}
+
+message SectionSummary {
+  repeated string path = 1;
+  uint64 char_count = 2;
+}
+
+message Chunk {
+  uint64 ordinal = 1;
+  string text = 2;
+  repeated string section = 3;
+  string kind = 4;
+}
+
+message Warning {
+  string code = 1;
+  string message = 2;
+}

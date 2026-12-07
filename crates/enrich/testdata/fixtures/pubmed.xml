@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<PubmedArticleSet>
+  <PubmedArticle>
+    <MedlineCitation>
+      <PMID>38123456</PMID>
+      <Article>
+        <ArticleTitle>A Genome-wide Association Study of Human Longevity</ArticleTitle>
+        <AuthorList>
+          <Author><LastName>Smith</LastName><ForeName>John</ForeName></Author>
+          <Author><LastName>Doe</LastName><ForeName>Jane</ForeName></Author>
+        </AuthorList>
+        <Journal>
+          <Title>Journal of Biological Research</Title>
+          <ISOAbbreviation>J Biol Res</ISOAbbreviation>
+          <JournalIssue>
+            <Volume>42</Volume>
+            <Issue>3</Issue>
+            <PubDate><Year>2024</Year><Month>Mar</Month><Day>15</Day></PubDate>
+          </JournalIssue>
+          <ISSN>1234-5678</ISSN>
+        </Journal>
+        <Abstract><AbstractText>Human longevity is a complex trait influenced by genetic and environmental factors.</AbstractText></Abstract>
+        <MedlinePgn>100-109</MedlinePgn>
+        <Language>ENG</Language>
+      </Article>
+    </MedlineCitation>
+    <PubmedData>
+      <ArticleIdList>
+        <ArticleId IdType="pubmed">38123456</ArticleId>
+        <ArticleId IdType="doi">10.1038/s41588-024-00001-x</ArticleId>
+        <ArticleId IdType="pmc">PMC1234567</ArticleId>
+        <ArticleId IdType="arxiv">2403.12345</ArticleId>
+      </ArticleIdList>
+    </PubmedData>
+  </PubmedArticle>
+</PubmedArticleSet>

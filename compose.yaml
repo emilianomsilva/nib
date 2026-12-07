@@ -1,0 +1,80 @@
+name: nib
+
+services:
+  etl:
+    build:
+      context: .
+      dockerfile: Containerfile.etl
+    environment:
+      - NIB_ETL_BIND=0.0.0.0:50051
+      - NIB_ETL_ALLOW_REMOTE_BIND=true
+      - NIB_ETL_ALLOW_REMOTE_PATH_ACCESS=true
+      - NIB_ETL_MAX_CONCURRENT=${NIB_ETL_MAX_CONCURRENT:-1}
+    volumes:
+      - nib-data:/data:ro
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 50051 || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 2s
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: Containerfile.api
+    expose:
+      - "8095"
+    environment:
+      - NIB_DATA_DIR=/data
+      - NIB_HTTP_HOST=0.0.0.0
+      - NIB_HTTP_PORT=8095
+      - NIB_ETL_ADDR=http://etl:50051
+      - NIB_LOG_FORMAT=json
+      - NIB_MAX_REQUEST_BYTES=${NIB_MAX_REQUEST_BYTES:-268435456}
+    volumes:
+      - nib-data:/data
+    networks:
+      - backend
+    depends_on:
+      etl:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:8095/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 3s
+    restart: unless-stopped
+
+  ui:
+    build:
+      context: .
+      dockerfile: Containerfile.ui
+    ports:
+      - "127.0.0.1:${NIB_UI_PORT:-8080}:8080"
+    environment:
+      - NIB_MAX_REQUEST_BYTES=${NIB_MAX_REQUEST_BYTES:-268435456}
+    networks:
+      - backend
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:8080/ || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 2s
+    restart: unless-stopped
+
+volumes:
+  nib-data:
+    driver: local
+
+networks:
+  backend:
+    driver: bridge

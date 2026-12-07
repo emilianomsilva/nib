@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=Nib
+Comment=Local-first academic reference manager
+Exec=nib-desktop
+Icon=nib
+Terminal=false
+Type=Application
+Categories=Office;Education;Science;Database;
+StartupNotify=true
+StartupWMClass=nib-desktop
+MimeType=application/pdf;application/x-bibtex;
+Keywords=reference;bibliography;citations;pdf;academic;library;

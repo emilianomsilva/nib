@@ -1,0 +1,123 @@
+name: Release Binaries
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+env:
+  CARGO_BUILD_JOBS: 3
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build-release:
+    name: Build ${{ matrix.target }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-latest
+            use_cross: false
+            archive_name: nib-linux-x86_64
+            binary_ext: ""
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-latest
+            use_cross: true
+            archive_name: nib-linux-aarch64
+            binary_ext: ""
+          - target: x86_64-apple-darwin
+            os: macos-13
+            use_cross: false
+            archive_name: nib-macos-x86_64
+            binary_ext: ""
+          - target: aarch64-apple-darwin
+            os: macos-14
+            use_cross: false
+            archive_name: nib-macos-aarch64
+            binary_ext: ""
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+            use_cross: false
+            archive_name: nib-windows-x86_64
+            binary_ext: ".exe"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build frontend assets
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Install cross-compilation tools
+        if: matrix.use_cross
+        run: |
+          cargo install cross --git https://github.com/cross-rs/cross
+
+      - name: Build release binaries (native / cross)
+        shell: bash
+        run: |
+          if [ "${{ matrix.use_cross }}" = "true" ]; then
+            cross build --release --target ${{ matrix.target }} -p nib-cli --bin nib
+          else
+            cargo build --release --target ${{ matrix.target }} -p nib-cli --bin nib
+          fi
+
+      - name: Package release archive (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          ARCHIVE_DIR="${{ matrix.archive_name }}"
+          mkdir -p "${ARCHIVE_DIR}"
+          cp "target/${{ matrix.target }}/release/nib" "${ARCHIVE_DIR}/"
+          cp README.md "${ARCHIVE_DIR}/" || true
+          cp LICENSE* "${ARCHIVE_DIR}/" || true
+          tar -czvf "${{ matrix.archive_name }}.tar.gz" "${ARCHIVE_DIR}"
+
+      - name: Package release archive (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          ARCHIVE_DIR="${{ matrix.archive_name }}"
+          mkdir -p "${ARCHIVE_DIR}"
+          cp "target/${{ matrix.target }}/release/nib.exe" "${ARCHIVE_DIR}/"
+          cp README.md "${ARCHIVE_DIR}/" || true
+          cp LICENSE* "${ARCHIVE_DIR}/" || true
+          7z a "${{ matrix.archive_name }}.zip" "${ARCHIVE_DIR}"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.archive_name }}
+          path: |
+            ${{ matrix.archive_name }}.tar.gz
+            ${{ matrix.archive_name }}.zip
+          if-no-files-found: error
+
+      - name: Attach release assets
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ${{ matrix.archive_name }}.tar.gz
+            ${{ matrix.archive_name }}.zip

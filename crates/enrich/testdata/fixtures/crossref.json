@@ -1,0 +1,29 @@
+{
+  "message": {
+    "title": ["Deep Residual Learning for Image Recognition"],
+    "author": [
+      { "given": "Kaiming", "family": "He", "sequence": "first" },
+      { "given": "Xiangyu", "family": "Zhang", "sequence": "additional" }
+    ],
+    "container-title": ["2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)"],
+    "short-container-title": ["CVPR"],
+    "issued": { "date-parts": [[2016, 6, 27]] },
+    "DOI": "10.1109/CVPR.2016.90",
+    "abstract": "<p>Deeper neural networks are more difficult to train.</p>",
+    "subject": ["Computer Vision", "Machine Learning"],
+    "volume": "1",
+    "issue": "1",
+    "page": "770-778",
+    "publisher": "IEEE",
+    "publisher-location": "Las Vegas, NV, USA",
+    "ISSN": ["1063-6919"],
+    "ISBN": ["978-1-4673-8851-1"],
+    "link": [{ "URL": "https://ieeexplore.ieee.org/document/7780459" }],
+    "type": "proceedings-article",
+    "is-referenced-by-count": 150000,
+    "language": "en",
+    "short-title": ["ResNet"],
+    "license": [{ "URL": "https://creativecommons.org/licenses/by/4.0/" }],
+    "event": { "name": "IEEE Conference on Computer Vision and Pattern Recognition 2016" }
+  }
+}

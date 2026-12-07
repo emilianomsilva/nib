@@ -1,0 +1,32 @@
+[package]
+name = "nib-app"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+license = "AGPL-3.0-or-later"
+description = "Facade and application service layer for Nib reference manager"
+readme = "README.md"
+
+[dependencies]
+nib-storage = { path = "../storage" }
+nib-codec = { path = "../codec" }
+nib-enrich = { path = "../enrich" }
+nib-etl = { path = "../etl" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["full"] }
+async-trait = "0.1"
+futures = "0.3"
+base64 = "0.22"
+hex = "0.4"
+rayon = "1.10"
+rusqlite = { version = "0.43", features = ["bundled"] }
+sha2 = "0.11"
+tracing = "0.1"
+walkdir = "2"
+zip = { version = "9", default-features = false, features = ["deflate"] }
+dirs = "6.0"
+
+[dev-dependencies]
+tempfile = "3"

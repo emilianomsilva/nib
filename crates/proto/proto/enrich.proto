@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package nib.enrich.v1;
+
+service EnrichService {
+  rpc Enrich (EnrichRequest) returns (EnrichResponse);
+  rpc Health (HealthRequest) returns (HealthResponse);
+}
+
+message HealthRequest {}
+message HealthResponse { string status = 1; uint32 schema_version = 2; }
+
+message EnrichRequest {
+  string metadata_json = 1;
+  string doi = 2;
+  string isbn = 3;
+  string arxiv_id = 4;
+  string title = 5;
+}
+
+message EnrichResponse {
+  string metadata_json = 1;
+  string provider = 2;
+}
